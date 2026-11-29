@@ -9,7 +9,7 @@ services:
       - "8080:80"
     depends_on:
       - ui
-      - onboarding-asset-api
+      - login-asset-api
     restart: unless-stopped
 
   ui:
@@ -22,9 +22,9 @@ services:
       - "80"
     restart: unless-stopped
 
-  onboarding-asset-api:
+  login-asset-api:
     build:
-      context: ./src/onboarding-asset-api
+      context: ./src/login-asset-api
       dockerfile: Dockerfile
     image: lorawan-tcc-api
     container_name: lorawan-tcc-api

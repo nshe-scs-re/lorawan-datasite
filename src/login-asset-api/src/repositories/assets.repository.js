@@ -1,4 +1,4 @@
-const db = require("../../db");
+const db = require("../../web_db");
 
 function getAllAssets() {
     return db.prepare(`

@@ -1,11 +1,11 @@
-// For db connection
+// For login db connection
 
 const Database = require("better-sqlite3");
 const path = require("node:path");
 
 const dbPath = process.env.DB_PATH || path.resolve(
     __dirname,
-    "../../db/web_assets/web_assets.db"
+    "../../db/user_logins/user_login.db"
 );
 
 const db = new Database(dbPath);
