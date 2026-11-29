@@ -31,6 +31,17 @@ function getUserById(userId) {
     `).get(userId);
 }
 
+// Add a new user. is_active and can_onboard use the schema defaults (1 and 0).
+// Returns the new user_id.
+function createUser(firstName, lastName, email, passwordHash) {
+    const result = db.prepare(`
+        INSERT INTO user_information (first_name, last_name, email, password_hash)
+        VALUES (?, ?, ?, ?)
+    `).run(firstName, lastName, email, passwordHash);
+
+    return result.lastInsertRowid;
+}
+
 // Log a successful login.
 function recordLoginActivity(userId, ipAddress) {
     return db.prepare(`
@@ -56,6 +67,7 @@ function getLoginActivityByUserId(userId) {
 module.exports = {
     getUserByEmail,
     getUserById,
+    createUser,
     recordLoginActivity,
     getLoginActivityByUserId
 };

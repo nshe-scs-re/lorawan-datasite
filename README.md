@@ -121,3 +121,7 @@ Each service class has a list of functions meant to be used by the frontend. The
 3. <b>registerSensor(requestId)</b>
 
     This function takes the passed request ID and submits it to the SCS-RE database. The function contains two SQL commands. The first finds and retrieves all onboard data based on the request id. The second takes that information and fills a new entry in every needed table on the SCS-RE database. This second SQL command must be reviewed by SCS-RE before we ever use it. Again, this function may need to instead live in the Go api layer instead.
+
+## Login API
+
+The login api contains two post options. Login or Register. Login expects a json with fields for `email, password` and the Register expects a json with fields `first_name, last_name, email, password`. If a login is successful, then it will return all but the user's hashed password as a response. If a register is successful, it will return a 201 response code and the user information (without the password).
