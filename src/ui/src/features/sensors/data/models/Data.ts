@@ -1,6 +1,7 @@
 export abstract class Data{
     gatewayTime:Date;
     hexColor:string = "#808080" //grey by default, overridden by children
+    dataType:string = "unknown" //overridden by children
 
     constructor(gatewayTime:Date){
         this.gatewayTime = gatewayTime;
@@ -13,6 +14,10 @@ export abstract class Data{
     getHexColor():string{
         return this.hexColor;
     };
+
+    getDataType():string{
+        return this.dataType;
+    }
 
     abstract getMeasurements():Record<string, number>;
 
@@ -30,5 +35,9 @@ export abstract class Data{
 
     setHexColor(newColor:string){
         this.hexColor = newColor;
+    }
+
+    setDataType(type:string){
+        this.dataType = type;
     }
 }

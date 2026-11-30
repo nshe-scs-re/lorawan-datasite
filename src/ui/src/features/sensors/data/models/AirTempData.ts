@@ -4,6 +4,7 @@ export class AirTempData extends Data{
     sensorInt:number;
     tempC:number;
     override hexColor:string = "#FFD580";
+    override dataType:string = "air_temperature";
 
     constructor(gatewayTime:Date, sensorInt:number, tempC:number){
         super(gatewayTime);

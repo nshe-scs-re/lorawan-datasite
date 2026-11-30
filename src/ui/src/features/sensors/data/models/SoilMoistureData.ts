@@ -6,6 +6,7 @@ export class SoilMoistureData extends Data{
     waterSatPerc:number;
     conductUscm:number;
     override hexColor:string = "#88E788";
+    override dataType:string = "soil_moisture";
 
     constructor(gatewayTime:Date, sensorInt:number, tempC:number,waterSatPerc:number, conductUscm:number){
         super(gatewayTime);

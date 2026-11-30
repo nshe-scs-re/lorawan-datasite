@@ -125,3 +125,7 @@ Each service class has a list of functions meant to be used by the frontend. The
 ## Login API
 
 The login api contains two post options. Login or Register. Login expects a json with fields for `email, password` and the Register expects a json with fields `first_name, last_name, email, password`. If a login is successful, then it will return all but the user's hashed password as a response. If a register is successful, it will return a 201 response code and the user information (without the password).
+
+## Download CSV
+
+The function call is within DataService.ts and is called downloadSensorDataCsv() with a MapSensor object as its parameter. This will take the MapSensor object and use the data within it to create a CSV file and download that same file. If instead you would just like to create the CSV file and not do the download, call sensorDataToCsv() with a MapSensor as its parameter. This function will return a string that contains all headers in the first line and then the data for each header in the lines bellow with each new line attributed to a new Data entry.

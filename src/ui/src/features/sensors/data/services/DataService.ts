@@ -191,3 +191,53 @@ export function getDataInDateRange(devEUI: string, minDate: Date, maxDate: Date)
 
     return rows.map(rowToData);
 }
+
+// Quote a CSV field if it contains a comma, quote, or newline.
+function quoteCsv(value: string): string {
+    return /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+}
+
+// Builds a CSV of every reading on the sensor, oldest first.
+export function sensorDataToCsv(sensor: MapSensor): string {
+    const data = [...sensor.getSensorData()].sort(
+        (a, b) => a.getGatewayTime().getTime() - b.getGatewayTime().getTime()
+    );
+
+    const measurementKeys: string[] = [];
+    for (const d of data) {
+        for (const key of Object.keys(d.getMeasurements())) {
+            if (!measurementKeys.includes(key)) measurementKeys.push(key);
+        }
+    }
+
+    const header = ["gateway_time", "data_type", ...measurementKeys];
+    const rows = data.map((d) => {
+        const measurements = d.getMeasurements();
+        return [
+            d.getGatewayTime().toISOString(),
+            d.getDataType(),
+            ...measurementKeys.map((key) => (key in measurements ? String(measurements[key]) : "")),
+        ];
+    });
+
+    return [header, ...rows]
+        .map((row) => row.map(quoteCsv).join(","))
+        .join("\r\n");
+}
+
+// Triggers a browser download of all of the sensor's data as a CSV file.
+export function downloadSensorDataCsv(sensor: MapSensor): void {
+    const csv = sensorDataToCsv(sensor);
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+
+    //filename with a replace to replace unsafe characters with underscores
+    const fileName = `${sensor.getDevName()}_${sensor.getDevEUI()}`.replace(/[^\w.-]+/g, "_");
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${fileName}_data.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+}
