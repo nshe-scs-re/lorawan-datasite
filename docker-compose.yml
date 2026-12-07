@@ -1,10 +1,11 @@
 services:
+
   nginx:
     build:
       context: ./nginx
       dockerfile: Dockerfile
-    image: lorawan-tcc-nginx
-    container_name: lorawan-tcc-nginx
+    image: lora-nginx
+    container_name: lora-nginx
     ports:
       - "8080:80"
     depends_on:
@@ -17,8 +18,8 @@ services:
     build:
       context: ./src/ui
       dockerfile: Dockerfile
-    image: lorawan-tcc-ui
-    container_name: lorawan-tcc-ui
+    image: lora-ui
+    container_name: lora-ui
     expose:
       - "80"
     restart: unless-stopped
@@ -27,8 +28,8 @@ services:
     build:
       context: ./src/login-asset-api
       dockerfile: Dockerfile
-    image: lorawan-tcc-api
-    container_name: lorawan-tcc-api
+    image: login-asset-api
+    container_name: login-asset-api
     expose:
       - "3000"
     environment:
@@ -42,8 +43,8 @@ services:
     build:
       context: ./src/science-data-api
       dockerfile: Dockerfile
-    image: lorawan-tcc-science-api
-    container_name: lorawan-tcc-science-api
+    image: science-api
+    container_name: science-api
     expose:
       - "3001"
     environment:
