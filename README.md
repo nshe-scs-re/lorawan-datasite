@@ -81,6 +81,8 @@ There are three service files: `SensorService.ts`, `DataService.ts`, and `Onboar
 
 These files are used to allow the frontend to communicate with the science data database of sensors. To allow for easy local testing, go to the `mockSensors.ts` file loced at `src/ui/src/features/sensors/test_sensors/mockSensors` and set `USE_MOCK_SENSORS` to true. This boolean controls whether local mock sensor information is pulled or if the science data is used. Setting the value to true means you want to use the local mock sensors and setting it to false means you want to use the science data database of sensors. 
 
+None of the service files hold SQL. They send fetch requests to the Science Data API (see below), which owns all of the SQL. Every service function that talks to the API is `async`, so call it with `await`.
+
 Each service class has a list of functions meant to be used by the frontend. Their function names, uses, and parameters are explained below
 
 ### SensorService.ts
@@ -90,11 +92,11 @@ Each service class has a list of functions meant to be used by the frontend. The
 
 2. <b>getSensor(devEui)</b>
 
-    This function returns a MapSensor object with the corresponding device EUI passed as the parameter. This function's purpose is to be called when clicking into a sensor. When a used decides to view sensor data, this function should be called to ensure the most up-to-date information is called. This function sends a new sql query to the SCS-RE database to ensure the data about the sensor is accurate. For mock sensors, it works the exact same way except it pulls from the created mock sensors.
+    This function returns a MapSensor object with the corresponding device EUI passed as the parameter. This function's purpose is to be called when clicking into a sensor. When a used decides to view sensor data, this function should be called to ensure the most up-to-date information is called. This function sends a new request to the Science Data API to ensure the data about the sensor is accurate. For mock sensors, it works the exact same way except it pulls from the created mock sensors.
 
 3. <b>getSensorsWithinRange(longMin, longMax, latMin, latMax)</b>
 
-    This is the previously mentioned function that returns the sensors within a square region. Using this function, the SQL query used in getAllSensors appends another WHERE statement to ensure the latitude and longitude values fall within that range. This should be used in conjunction with leafpad so that the only sensors displayed are the ones that can be seen.
+    This is the previously mentioned function that returns the sensors within a square region. The Science Data API uses the same query as getAllSensors with another WHERE statement to ensure the latitude and longitude values fall within that range. This should be used in conjunction with leafpad so that the only sensors displayed are the ones that can be seen.
 
 ### DataService.ts
 1. <b>getLatestData(devEui)</b>
@@ -112,15 +114,47 @@ Each service class has a list of functions meant to be used by the frontend. The
 ### OnboardingService.ts
 1. <b>submitRequest(OnboardSensorRequest)</b>
 
-    This function calls the Go API layer to add the request to our onboard request database. The function uses two SQL commands. One for the initial request that returns the request id and then a second to use that request id to add all onboard request details. This function will add the onboard request to the db with all needed fields with the initial pending status of 0. 
+    Sends `request.convertToJson()` to the Science Data API, which adds the request to our onboard request database with the initial pending status of 0. Sets the request id on the passed object and returns it.
 
 2. <b>updateRequestStatus(requestId, statusValue)</b>
 
-    This function will be the function used to either approve or deny a sensor. It can be used to also send a sensor back to being pending, but its main use will be approval (1) or denial (2). The function will be called depending on the slack response after the initial slack message is sent by the GO api layer. Depending on implementation, this function, and the following one, may need to get moved to that api layer. The function contains the one SQL command needed to update the status based on the passed request Id.
+    Approves (1) or denies (2) a sensor. It can also send a sensor back to pending (0). This is meant to be called after the Slack approval response.
 
 3. <b>registerSensor(requestId)</b>
 
-    This function takes the passed request ID and submits it to the SCS-RE database. The function contains two SQL commands. The first finds and retrieves all onboard data based on the request id. The second takes that information and fills a new entry in every needed table on the SCS-RE database. This second SQL command must be reviewed by SCS-RE before we ever use it. Again, this function may need to instead live in the Go api layer instead.
+    Has the Science Data API take an approved request and submit it to the SCS-RE database. Returns the new SCS-RE device id. The SCS-RE SQL must be reviewed by SCS-RE before we ever use it.
+
+## Science Data API
+
+Located in `src/science-data-api`. It talks to two databases:
+- `onboard_db.js`: our onboard request SQLite database
+- `scsre_db.js`: the SCS-RE PostgreSQL database
+
+| Method | Endpoint | Body / query | Used by |
+|---|---|---|---|
+| POST | `/api/onboarding/requests` | `OnboardSensorRequest.convertToJson()` | `submitRequest` |
+| PATCH | `/api/onboarding/requests/:requestId/status` | `{ "status": 0 \| 1 \| 2 }` | `updateRequestStatus` |
+| POST | `/api/onboarding/requests/:requestId/register` | none | `registerSensor` |
+| GET | `/api/sensors` | none | `getAllSensors` |
+| GET | `/api/sensors?longMin=&longMax=&latMin=&latMax=` | all four bounds | `getSensorsWithinRange` |
+| GET | `/api/sensors/:devEUI` | none | `getSensor` |
+| GET | `/api/sensors/:devEUI/data/latest` | none | `getLatestData` |
+| GET | `/api/sensors/:devEUI/data?minDate=&maxDate=` | ISO dates | `getDataInDateRange` |
+
+### Configuration
+
+Create a `.env` file in the root of the project (it is git ignored) with the SCS-RE credentials and Docker Compose will pass the values to the container:
+
+```
+SCSRE_DB_HOST=
+SCSRE_DB_PORT=5432
+SCSRE_DB_NAME=
+SCSRE_DB_USER=
+SCSRE_DB_PASSWORD=
+SCSRE_DB_SSL=true
+```
+
+If any of the SCS-RE host, name, user or password values are missing, the register endpoint and every `/api/sensors` endpoint return 503. Fill these in once SCS-RE provides credentials, then set `USE_MOCK_SENSORS` to false in `mockSensors.ts`.
 
 ## Login API
 

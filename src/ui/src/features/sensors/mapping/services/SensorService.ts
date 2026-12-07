@@ -7,7 +7,10 @@ import { Data } from "../../data/models/Data";
 import { getLatestData } from "../../data/services/DataService";
 import { mockSensors, USE_MOCK_SENSORS } from "../../../test_sensors/mockSensors";
 
-// One row of SENSOR_SELECT_SQL. NUMERIC columns come back from Postgres as strings.
+// The science-data-api owns all SQL for the SCS-RE db. These functions only send requests to it.
+const SENSORS_API = "/api/sensors";
+
+// One sensor row returned by the science-data-api. NUMERIC columns come back from Postgres as strings.
 interface SensorRow {
     device_id: number;
     device_type: string;
@@ -22,96 +25,24 @@ interface SensorRow {
     longitude: string | number;
     close_up_image_id: number | null;
     context_image_id: number | null;
-    comments: { 
-        datetime: string; 
-        comment: string | null 
+    comments: {
+        datetime: string;
+        comment: string | null
     }[];
 }
 
-// Shared SELECT; each function appends its own WHERE / ORDER BY.
-const SENSOR_SELECT_SQL = `
-    SELECT d.device_id,
-        d.device_type,
-        sm.dev_eui,
-        sm.name,
-        p.project_name,
-        ph.contact_first_name,
-        ph.contact_last_name,
-        ph.email,
-        ph.deployment_datetime,
-        ph.latitude,
-        ph.longitude,
-        close_up.device_image_id AS close_up_image_id,
-        context.device_image_id  AS context_image_id,
-        COALESCE(c.comments, '[]'::JSON) AS comments -- returns an empty array if no comments
-    FROM device d
-    JOIN sensor_metadata sm ON sm.sensor_metadata_id = d.device_id
+// Throws with the API's error message if the response isn't ok, otherwise returns the JSON body.
+async function readResponse<T>(response: Response): Promise<T> {
+    const body = await response.json().catch(() => ({}));
 
-    -- current deployment
-    JOIN LATERAL (
-        SELECT *
-            FROM project_history
-        WHERE device_id = d.device_id
-        ORDER BY deployment_datetime DESC
-        LIMIT 1
-    ) ph ON TRUE
-    JOIN project p ON p.project_id = ph.project_id
+    if (!response.ok) {
+        throw new Error(body.error ?? `Sensor API request failed with status ${response.status}`);
+    }
 
-    -- newest close-up and context images
-    -- assumes the image_type text contains close_up or context => may need to change
-    LEFT JOIN LATERAL (
-        SELECT device_image_id
-            FROM device_image
-        WHERE device_id = d.device_id AND image_type = 'close_up'
-        ORDER BY datetime DESC
-        LIMIT 1
-    ) close_up ON TRUE 
-    LEFT JOIN LATERAL (
-        SELECT device_image_id
-            FROM device_image
-        WHERE device_id = d.device_id AND image_type = 'context'
-        ORDER BY datetime DESC
-        LIMIT 1
-    ) context ON TRUE
-
-    -- all comments
-    LEFT JOIN LATERAL (
-        SELECT JSON_AGG(
-            JSON_BUILD_OBJECT('datetime', dc.datetime, 'comment', dc.comment)
-            ORDER BY dc.datetime
-        ) AS comments
-        FROM device_comment dc
-        WHERE dc.device_id = d.device_id
-    ) c ON TRUE
-`;
-
-// No params
-export const ALL_SENSORS_SQL = `
-    ${SENSOR_SELECT_SQL}
-    ORDER BY sm.name;
-`;
-
-// $1 = dev_eui
-export const SENSOR_BY_DEV_EUI_SQL = `
-    ${SENSOR_SELECT_SQL}
-    WHERE sm.dev_eui = $1;
-`;
-
-// $1 = longMin, $2 = longMax, $3 = latMin, $4 = latMax
-export const SENSORS_IN_RANGE_SQL = `
-    ${SENSOR_SELECT_SQL}
-    WHERE ph.longitude BETWEEN $1 AND $2 AND ph.latitude  BETWEEN $3 AND $4
-    ORDER BY sm.name;
-`;
-
-// TODO: replace with a call to the science-data-api once it exists.
-function executeQuery<T>(sql: string, params: unknown[]): T[] {
-    void sql;
-    void params;
-    return [];
+    return body as T;
 }
 
-function rowToMapSensor(row: SensorRow): MapSensor {
+async function rowToMapSensor(row: SensorRow): Promise<MapSensor> {
     const comments = row.comments.map(
         (c) => new SensorComment(new Date(c.datetime), c.comment ?? ""),
     );
@@ -132,7 +63,7 @@ function rowToMapSensor(row: SensorRow): MapSensor {
     // A sensor with no readings gets an empty array and shows as offline.
     let sensorData: Data[] = [];
     try {
-        sensorData = [getLatestData(row.dev_eui)];
+        sensorData = [await getLatestData(row.dev_eui)];
     } catch {
         sensorData = [];
     }
@@ -150,18 +81,19 @@ function rowToMapSensor(row: SensorRow): MapSensor {
 }
 
 // Returns every sensor
-export function getAllSensors(): MapSensor[] {
+export async function getAllSensors(): Promise<MapSensor[]> {
     // MOCK testing call
     if (USE_MOCK_SENSORS) {
         return mockSensors;
     }
 
-    // Actual SQL science data call
-    return executeQuery<SensorRow>(ALL_SENSORS_SQL, []).map(rowToMapSensor);
+    // Actual science data call
+    const rows = await readResponse<SensorRow[]>(await fetch(SENSORS_API));
+    return Promise.all(rows.map(rowToMapSensor));
 }
 
 // Returns the sensor with the given devEUI, or throws if none exists.
-export function getSensor(devEUI: string): MapSensor {
+export async function getSensor(devEUI: string): Promise<MapSensor> {
     // MOCK testing call
     if (USE_MOCK_SENSORS) {
         const sensor = mockSensors.find((s) => s.getDevEUI() === devEUI);
@@ -171,18 +103,15 @@ export function getSensor(devEUI: string): MapSensor {
         return sensor;
     }
 
-    // Actual SQL science data call
-    const rows = executeQuery<SensorRow>(SENSOR_BY_DEV_EUI_SQL, [devEUI]);
-
-    if (rows.length === 0) {
-        throw new Error(`No deployed sensor found with devEUI ${devEUI}`);
-    }
-
-    return rowToMapSensor(rows[0]);
+    // Actual science data call. The API responds 404 if there is no sensor with that devEUI.
+    const row = await readResponse<SensorRow>(
+        await fetch(`${SENSORS_API}/${encodeURIComponent(devEUI)}`)
+    );
+    return rowToMapSensor(row);
 }
 
 // Returns sensors whose deployment coordinates fall inside the box (bounds inclusive).
-export function getSensorsWithinRange(longMin: number, longMax: number, latMin: number, latMax: number): MapSensor[] {
+export async function getSensorsWithinRange(longMin: number, longMax: number, latMin: number, latMax: number): Promise<MapSensor[]> {
     // MOCK testing call
     if (USE_MOCK_SENSORS) {
         return mockSensors.filter((s) => {
@@ -191,6 +120,13 @@ export function getSensorsWithinRange(longMin: number, longMax: number, latMin: 
         });
     }
 
-    // Actual SQL science data call
-    return executeQuery<SensorRow>(SENSORS_IN_RANGE_SQL, [longMin, longMax, latMin, latMax]).map(rowToMapSensor);
+    // Actual science data call
+    const params = new URLSearchParams({
+        longMin: String(longMin),
+        longMax: String(longMax),
+        latMin: String(latMin),
+        latMax: String(latMax),
+    });
+    const rows = await readResponse<SensorRow[]>(await fetch(`${SENSORS_API}?${params}`));
+    return Promise.all(rows.map(rowToMapSensor));
 }

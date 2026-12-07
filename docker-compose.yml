@@ -10,6 +10,7 @@ services:
     depends_on:
       - ui
       - login-asset-api
+      - science-data-api
     restart: unless-stopped
 
   ui:
@@ -33,6 +34,28 @@ services:
     environment:
       PORT: 3000
       DB_PATH: /app/db/web_assets/web_assets.db
+    volumes:
+      - ./db:/app/db
+    restart: unless-stopped
+
+  science-data-api:
+    build:
+      context: ./src/science-data-api
+      dockerfile: Dockerfile
+    image: lorawan-tcc-science-api
+    container_name: lorawan-tcc-science-api
+    expose:
+      - "3001"
+    environment:
+      PORT: 3001
+      DB_PATH: /app/db/onboarding_requests/onboarding_request.db
+      # SCS-RE database credentials.
+      SCSRE_DB_HOST: ${SCSRE_DB_HOST:-}
+      SCSRE_DB_PORT: ${SCSRE_DB_PORT:-5432}
+      SCSRE_DB_NAME: ${SCSRE_DB_NAME:-}
+      SCSRE_DB_USER: ${SCSRE_DB_USER:-}
+      SCSRE_DB_PASSWORD: ${SCSRE_DB_PASSWORD:-}
+      SCSRE_DB_SSL: ${SCSRE_DB_SSL:-true}
     volumes:
       - ./db:/app/db
     restart: unless-stopped

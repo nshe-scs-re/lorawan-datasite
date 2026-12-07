@@ -7,13 +7,11 @@ import { TiltData } from "../sensors/data/models/TiltData";
 import { ProjectHistory } from "../sensors/sensor_information/models/ProjectHistory";
 import { SensorComment } from "../sensors/sensor_information/models/SensorComment";
 
-/*
- * MOCK DATA SWITCH
- * While the science-data-api doesn't exist, SensorService and DataService
- * return the six mock sensors below instead of querying the database.
- * Set this to false once the science-data-api is wired up. Or set to
- * true to test the web app without connecting to the db
- */
+// MOCK DATA SWITCH
+// When true, SensorService and DataService return the mock sensors below
+// instead of calling the science-data-api. Set this to false once the
+// SCS-RE credentials are in the root .env. Or set to true to test the
+// web app without connecting to the db
 export const USE_MOCK_SENSORS = true;
 
 const mockProject1 = new Project("Jacob's Home Test");

@@ -7,7 +7,10 @@ import type { MapSensor } from "../../mapping/models/MapSensor";
 
 type DataType = "soil_moisture" | "air_temperature" | "tilt";
 
-// One row of SENSOR_DATA_SQL. Columns that don't apply to a data_type are NULL.
+// The science-data-api owns all SQL for the SCS-RE db. These functions only send requests to it.
+const SENSORS_API = "/api/sensors";
+
+// One reading returned by the science-data-api. Columns that don't apply to a data_type are null.
 // NUMERIC columns come back from Postgres as strings, hence string | number.
 interface SensorDataRow {
     data_type: DataType;
@@ -20,71 +23,15 @@ interface SensorDataRow {
     pitch: string | number | null;
 }
 
-// Every reading for a sensor, normalised across the three data tables.
-// $1 = dev_eui
-const SENSOR_DATA_SQL = `
-    SELECT 'soil_moisture' AS data_type,
-        sm.gateway_time,
-        sm.sensor_int,
-        sm.soil_temp_c         AS temp_c,
-        sm.soil_water_sat_perc,
-        sm.soil_conduct_uscm,
-        NULL::NUMERIC          AS roll,
-        NULL::NUMERIC          AS pitch
-    FROM soil_moisture sm
-    WHERE sm.dev_eui = $1
+// Throws with the API's error message if the response isn't ok, otherwise returns the JSON body.
+async function readResponse<T>(response: Response): Promise<T> {
+    const body = await response.json().catch(() => ({}));
 
-    UNION ALL
+    if (!response.ok) {
+        throw new Error(body.error ?? `Data API request failed with status ${response.status}`);
+    }
 
-    SELECT 'air_temperature' AS data_type,
-        at.gateway_time,
-        at.sensor_int,
-        at.temp_c,
-        NULL::NUMERIC,
-        NULL::NUMERIC,
-        NULL::NUMERIC,
-        NULL::NUMERIC
-    FROM air_temperature at
-    WHERE at.dev_eui = $1
-
-    UNION ALL
-
-    SELECT 'tilt' AS data_type,
-        t.gateway_time,
-        NULL::SMALLINT,
-        NULL::NUMERIC,
-        NULL::NUMERIC,
-        NULL::NUMERIC,
-        t.roll,
-        t.pitch
-    FROM tilt t
-    WHERE t.dev_eui = $1
-`;
-
-// Most recent reading for a sensor.
-// $1 = dev_eui
-export const LATEST_DATA_SQL = `
-    SELECT *
-    FROM (${SENSOR_DATA_SQL}) data
-    ORDER BY data.gateway_time DESC
-    LIMIT 1;
-`;
-
-// All readings for a sensor within [minDate, maxDate], oldest first
-// (MapSensor expects sensorData.at(-1) to be the latest reading).
-// $1 = dev_eui, $2 = minDate, $3 = maxDate
-export const DATA_IN_RANGE_SQL = `
-    SELECT *
-    FROM (${SENSOR_DATA_SQL}) data
-    WHERE data.gateway_time BETWEEN $2 AND $3
-    ORDER BY data.gateway_time ASC;
-`;
-
-// !!!!Replace with a call to the science-data-api once it exists!!!!
-function executeQuery<T>(sql: string, params: unknown[]): T[] {
-    void sql;
-    void params;
-    return [];
+    return body as T;
 }
 
 // Convert the returned generalized row data into a specific data type object
@@ -118,7 +65,7 @@ function rowToData(row: SensorDataRow): Data {
 }
 
 // Returns the most recent reading for a sensor, or throws if it has none.
-export function getLatestData(devEUI: string): Data {
+export async function getLatestData(devEUI: string): Promise<Data> {
     // MOCK testing call
     if (USE_MOCK_SENSORS) {
         const sensor = mockSensors.find((s) => s.getDevEUI() === devEUI);
@@ -134,28 +81,25 @@ export function getLatestData(devEUI: string): Data {
         return latest;
     }
 
-    // Actual SQL science data call
-    const rows = executeQuery<SensorDataRow>(LATEST_DATA_SQL, [devEUI]);
-
-    if (rows.length === 0) {
-        throw new Error(`No data found for sensor ${devEUI}`);
-    }
-
-    return rowToData(rows[0]);
+    // Actual science data call. The API responds 404 if the sensor has no readings.
+    const row = await readResponse<SensorDataRow>(
+        await fetch(`${SENSORS_API}/${encodeURIComponent(devEUI)}/data/latest`)
+    );
+    return rowToData(row);
 }
 
 // Fetches the most recent reading for each sensor and adds it to that sensor's data array.
 // Sensors with no readings are left unchanged.
-export function getLatestDataForAll(sensors: MapSensor[]): void {
+export async function getLatestDataForAll(sensors: MapSensor[]): Promise<void> {
     for (const sensor of sensors) {
         try {
-            const latest = getLatestData(sensor.getDevEUI())
+            const latest = await getLatestData(sensor.getDevEUI())
             const data = sensor.getSensorData();
             const current = data.at(-1);
 
             // If the current data is the most recent, dont waste time filling it again
             if (current && current.getGatewayTime().getTime() >= latest.getGatewayTime().getTime()) {
-                return;
+                continue;
             }
 
             sensor.setSensorData([...data, latest]);
@@ -166,7 +110,7 @@ export function getLatestDataForAll(sensors: MapSensor[]): void {
 }
 
 // Returns a sensor's readings between minDate and maxDate (inclusive), oldest first.
-export function getDataInDateRange(devEUI: string, minDate: Date, maxDate: Date): Data[] {
+export async function getDataInDateRange(devEUI: string, minDate: Date, maxDate: Date): Promise<Data[]> {
     // MOCK testing call
     if (USE_MOCK_SENSORS) {
         const sensor = mockSensors.find((s) => s.getDevEUI() === devEUI);
@@ -182,13 +126,14 @@ export function getDataInDateRange(devEUI: string, minDate: Date, maxDate: Date)
             );
     }
 
-    // Actual SQL science data call
-    const rows = executeQuery<SensorDataRow>(DATA_IN_RANGE_SQL, [
-        devEUI,
-        minDate.toISOString(),
-        maxDate.toISOString(),
-    ]);
-
+    // Actual science data call
+    const params = new URLSearchParams({
+        minDate: minDate.toISOString(),
+        maxDate: maxDate.toISOString(),
+    });
+    const rows = await readResponse<SensorDataRow[]>(
+        await fetch(`${SENSORS_API}/${encodeURIComponent(devEUI)}/data?${params}`)
+    );
     return rows.map(rowToData);
 }
 

@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS device_metadata (
     request_id INTEGER NOT NULL,
     sensor_type_id INTEGER NOT NULL,
     name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+    device_type TEXT NOT NULL CHECK (length(trim(device_type)) > 0),
     dev_eui TEXT NOT NULL CHECK (length(trim(dev_eui)) > 0),
     dev_address TEXT NOT NULL CHECK (length(trim(dev_address)) > 0),
     nws_key TEXT NOT NULL CHECK (length(trim(nws_key)) > 0),
