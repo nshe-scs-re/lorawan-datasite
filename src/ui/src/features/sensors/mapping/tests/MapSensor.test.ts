@@ -276,3 +276,68 @@ test("If no data is present, the sensor is considered disconnected", () => {
 
     expect(sensor5.getConnectionStatus()).toEqual(false);
 })
+
+test("getSensorDataAt returns the reading at the given index", () => {
+    const olderData = new TiltData(new Date(new Date().getTime() - 2*60*60*1000), 1.1, -0.4);
+    const newerData = new TiltData(new Date(), 2.3, -1.5);
+
+    const sensor5 = new MapSensor(
+        "0000000000000005",
+        "Tilt Sensor 1",
+        "tilt",
+        [new SensorComment(
+            new Date(),
+            "Did not work well"
+        )],
+        3,
+        4,
+        new ProjectHistory(
+            mockProject2,
+            defaultContactInfo.contactFName,
+            defaultContactInfo.contactLName,
+            defaultContactInfo.email,
+            new Deployment(
+                new Date(),
+                -119.7821,
+                39.5743
+            )
+        ),
+        [olderData, newerData]
+    );
+
+    expect(sensor5.getSensorDataAt(0)).toBe(olderData);
+    expect(sensor5.getSensorDataAt(1)).toBe(newerData);
+    expect(sensor5.getSensorDataAt(2)).toBeUndefined();
+});
+
+test("setSensorData replaces the sensor's data set", () => {
+    const sensor4 = new MapSensor(
+        "0000000000000004",
+        "Air Temperature 2",
+        "air_temperature",
+        [new SensorComment(
+            new Date(),
+            "Air was collected"
+        )],
+        3,
+        4,
+        new ProjectHistory(
+            mockProject1,
+            defaultContactInfo.contactFName,
+            defaultContactInfo.contactLName,
+            defaultContactInfo.email,
+            new Deployment(
+                new Date(),
+                -119.8432,
+                39.5561
+            )
+        ),
+        []
+    );
+
+    const newData = [new AirTempData(new Date(), 1, 22.6)];
+    sensor4.setSensorData(newData);
+
+    expect(sensor4.getSensorData()).toBe(newData);
+    expect(sensor4.getSensorDataAt(0).getMeasurement("tempc")).toEqual(22.6);
+});

@@ -2,3 +2,5 @@
 node_modules/
 # Local secrets (SCS-RE credentials)
 .env
+# Test coverage reports
+coverage/
