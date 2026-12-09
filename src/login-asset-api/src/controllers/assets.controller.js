@@ -15,6 +15,25 @@ function getAllAssets(req, res) {
     }
 }
 
+function getAssetsByCategoryAndTag(req, res) {
+    try {
+        const category = String(req.query.category ?? "").trim();
+        const tag = String(req.query.tag ?? "").trim();
+        if (!category || !tag) {
+            return res.status(400).json({
+                error: "Both category and tag are required"
+            });
+        }
+
+        res.json(assetRepository.getAssetsByCategoryAndTag(category, tag));
+    } catch (error) {
+        console.error("Failed to search assets:", error);
+        res.status(500).json({
+            error: "Failed to search assets"
+        });
+    }
+}
+
 function getAssetByTitle(req, res) {
     try {
         const { title } = req.params;
@@ -39,5 +58,6 @@ function getAssetByTitle(req, res) {
 
 module.exports = {
     getAllAssets,
+    getAssetsByCategoryAndTag,
     getAssetByTitle
 };

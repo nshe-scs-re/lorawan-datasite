@@ -18,6 +18,7 @@ import {
   downloadSensorDataCsv,
 } from "./features/sensors/data/services/DataService.ts";
 import type { MapSensor } from "./features/sensors/mapping/models/MapSensor.ts";
+import { getAsset } from "./services/webAssets.ts";
 
 // Looks for the root element in HTML and throws error if not found.
 const rootElement = document.querySelector<HTMLDivElement>("#app");
@@ -32,14 +33,6 @@ interface LoginUser {
 }
 
 const authStorageKey = "lorawan-datasite-user";
-interface Asset {
-    asset_id: number;
-    title: string;
-    description: string | null;
-    file_path: string;
-    file_type: string;
-}
-
 const aboutSections: AboutSection[] = [
   "Overview",
   "FAQs",
@@ -97,25 +90,12 @@ const state = {
   menuOpen: false,
   aboutMenuOpen: false,
   activePage: "Welcome",
-  siteTitle: "Loading...",
   user: readStoredUser(),
   authMode: "login" as AuthenticationMode,
   authMessage: "",
   onboardingMessage: "",
   selectedSensor: null as MapSensor | null,
 };
-
-async function fetchSiteTitle(): Promise<void> {
-  const response = await fetch("/api/assets/5"); //I would change out the ids and just use unique names like /api/site-title.
-  if (!response.ok) {
-    throw new Error(`Failed to fetch site title: ${response.status}`);
-  }
-
-  const asset: Asset = await response.json();
-  state.siteTitle = asset.title;
-  // Rendering again updates both header versions with the fetched title.
-  render();
-}
 
 // Render the active page and navigation from the current UI state.
 function render(): void {
@@ -171,11 +151,15 @@ function render(): void {
     });
   }
 
-  // Loads in site title from web asset API
-  // ALL OTHER API CALLS WILL BE LATER THIS IS JUST A PROOF OF CONCEPT
-  root.querySelectorAll<HTMLElement>(".site-title").forEach((element) => {
-    element.textContent = state.siteTitle;
-  });
+  void getAsset("global", "project_name", "LoRaWAN-TCC")
+    .then((asset) => {
+      document.querySelectorAll<HTMLElement>(".site-title").forEach((element) => {
+        element.textContent = asset.title;
+      });
+    })
+    .catch((error) => {
+      console.error("Failed to fetch header title:", error);
+    });
 
   // Keep the mobile menu's open/close controls in sync with state by re-rendering.
   root.querySelector(".menu-toggle")?.addEventListener("click", () => {
@@ -352,6 +336,3 @@ async function submitAuthenticationForm(form: HTMLFormElement): Promise<void> {
 
 // Render the welcome page immediately.
 render();
-void fetchSiteTitle().catch((error) => {
-  console.error("Failed to fetch site title:", error);
-});

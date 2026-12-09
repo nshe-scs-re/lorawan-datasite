@@ -46,6 +46,28 @@ describe("Asset Controller Unit Tests", () => {
             expect(res.json).toHaveBeenCalledWith(mockAssets);
         });
 
+        describe("getAssetsByCategoryAndTag()", () => {
+            test("returns assets matching the requested category and tag", () => {
+                const assets = [{ asset_id: 7, title: "welcome_button" }];
+                req.query = { category: "home", tag: "center_buttons" };
+                assetRepository.getAssetsByCategoryAndTag.mockReturnValue(assets);
+
+                assetController.getAssetsByCategoryAndTag(req, res);
+
+                expect(assetRepository.getAssetsByCategoryAndTag).toHaveBeenCalledWith("home", "center_buttons");
+                expect(res.json).toHaveBeenCalledWith(assets);
+            });
+
+            test("requires both category and tag", () => {
+                req.query = { category: "home" };
+
+                assetController.getAssetsByCategoryAndTag(req, res);
+
+                expect(res.status).toHaveBeenCalledWith(400);
+                expect(res.json).toHaveBeenCalledWith({ error: "Both category and tag are required" });
+            });
+        });
+
         test("should handle database errors", () => {
             const consoleError = jest
                 .spyOn(console, "error")

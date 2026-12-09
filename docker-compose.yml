@@ -37,6 +37,7 @@ services:
       PORT: 3000
       # Nick fixed registration: point the login API at the database containing user_information.
       DB_PATH: /app/db/user_logins/user_login.db
+      ASSET_DB_PATH: /app/db/web_assets/web_assets.db
     volumes:
       - ./db:/app/db
     restart: unless-stopped

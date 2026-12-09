@@ -54,7 +54,7 @@ export function renderHeader(
         <header class="site-header">
             <div class="brand-block">
                 <span class="logo">logo here</span>
-                <strong class="site-title"></strong>
+                <strong class="site-title">Loading...</strong>
                 <span class="active-page">/ ${activePage}</span>
             </div>
             <nav class="desktop-nav" aria-label="Page navigation">${pages.map(pageButton).join("")}</nav>
@@ -64,7 +64,7 @@ export function renderHeader(
         <nav class="mobile-menu ${menuOpen ? "is-open" : ""}" aria-label="Mobile page navigation">
             <div class="mobile-menu__top">
                 <div class="brand-block">
-                    <strong class="site-title"></strong>
+                    <strong class="site-title">Loading...</strong>
                     <span class="active-page">/ ${activePage}</span>
                 </div>
                 <button class="menu-close" type="button" aria-label="Close page menu">×</button>
