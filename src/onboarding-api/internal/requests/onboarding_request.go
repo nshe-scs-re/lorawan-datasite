@@ -9,6 +9,7 @@ type OnboardingRequest struct {
     Email              		string    `json:"email"`
     DevEUI              	string    `json:"devEUI"`
     DevAddr             	string    `json:"devAddr"`
+    JoinEUI                 string    `json:"joinEUI"`
     DevNwsKey           	string    `json:"devNwsKey"`
     DevAppsKey          	string    `json:"devAppsKey"`
     AppKey              	string    `json:"appKey"`

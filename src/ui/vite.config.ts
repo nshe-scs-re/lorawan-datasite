@@ -7,7 +7,7 @@ export default defineConfig({
     proxy: {
       // Must come before "/api" so onboarding and sensor calls go to the science-data-api
       "/api/onboarding": {
-        target: "http://localhost:3001",
+        target: "http://localhost:8081",
         changeOrigin: true,
       },
       "/api/sensors": {

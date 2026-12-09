@@ -6,7 +6,7 @@ type SensorMetadata struct {
     Name              string
     DevEUI            string
     DevAddress        string
-    JoinEUI          *string
+    JoinEUI           string
     NWSKey            string
     AppSKey           string
     OTAAAppKey        string

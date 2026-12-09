@@ -15,7 +15,7 @@ async function readResponse<T>(response: Response): Promise<T> {
     return body as T;
 }
 
-// Sends the request object to the science-data-api, which stores it in the onboard request db
+// Sends the request object to the onboarding-api, which stores it in the onboard request db
 // with a pending status (0). Sets and returns the new request id.
 export async function submitRequest(request: OnboardSensorRequest): Promise<number> {
     const response = await fetch(ONBOARDING_API, {
@@ -50,7 +50,7 @@ export async function updateRequestStatus(requestId: number, statusValue: number
     await readResponse(response);
 }
 
-// Called when sensor is approved. Has the science-data-api send the request to the SCS-RE db.
+// Called when sensor is approved. Has the onboarding-api send the request to the SCS-RE db.
 // Returns the new SCS-RE device id.
 export async function registerSensor(requestId: number): Promise<number> {
     // Validate the request ID
