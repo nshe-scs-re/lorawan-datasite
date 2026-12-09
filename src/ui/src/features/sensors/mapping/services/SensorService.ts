@@ -4,7 +4,7 @@ import { ProjectHistory } from "../../sensor_information/models/ProjectHistory";
 import { Project } from "../../sensor_information/models/Project";
 import { Deployment } from "../../sensor_information/models/Deployment";
 import { Data } from "../../data/models/Data";
-import { getLatestData } from "../../data/services/DataService";
+import { getDataInDateRange } from "../../data/services/DataService";
 import { mockSensors, USE_MOCK_SENSORS } from "../../../test_sensors/mockSensors";
 
 // The science-data-api owns all SQL for the SCS-RE db. These functions only send requests to it.
@@ -59,14 +59,12 @@ async function rowToMapSensor(row: SensorRow): Promise<MapSensor> {
         ),
     );
 
-    // Only the latest reading is loaded for the map; it drives connection status.
-    // A sensor with no readings gets an empty array and shows as offline.
-    let sensorData: Data[] = [];
-    try {
-        sensorData = [await getLatestData(row.dev_eui)];
-    } catch {
-        sensorData = [];
-    }
+    // Load deployment history for percentile colors and the selected sensor's data table.
+    const sensorData: Data[] = await getDataInDateRange(
+        row.dev_eui,
+        new Date(row.deployment_datetime),
+        new Date(),
+    );
 
     return new MapSensor(
         row.dev_eui,

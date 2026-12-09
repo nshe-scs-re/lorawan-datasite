@@ -3,8 +3,8 @@ import { SensorComment } from "../../sensor_information/models/SensorComment";
 import { ProjectHistory } from "../../sensor_information/models/ProjectHistory";
 import { Data } from "../../data/models/Data";
 
-// Hours until sensor is considered "disconnected"
-const maxHoursSinceLastData = 12;
+// Sensors are connected while a transmission was received within the past 24 hours.
+export const MAX_TIME_SINCE_DATA_MS = 24 * 60 * 60 * 1000;
 
 export class MapSensor extends SensorInformation{
     connectionStatus:boolean = true;
@@ -17,7 +17,6 @@ export class MapSensor extends SensorInformation{
     }
 
     getConnectionStatus():boolean{
-        const maxTimeSinceData = maxHoursSinceLastData*60*60*1000; // Currently 12 hours
         const latestData = this.sensorData.at(-1);
 
         if(!latestData){
@@ -26,10 +25,8 @@ export class MapSensor extends SensorInformation{
             return false;
         }
 
-        if(new Date().getTime() - latestData.getGatewayTime().getTime() > maxTimeSinceData){
-            // Sensor has not received new data within the time period
-            this.connectionStatus = false;
-        }
+        this.connectionStatus =
+            new Date().getTime() - latestData.getGatewayTime().getTime() <= MAX_TIME_SINCE_DATA_MS;
 
         return this.connectionStatus;
     }

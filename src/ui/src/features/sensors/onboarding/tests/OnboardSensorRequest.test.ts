@@ -169,6 +169,7 @@ test("ConvertToJson includes every field of the onboard request", () => {
         email: "email@getanemail.com",
         devEUI: "1111111111111111",
         devAddr: "12345678",
+        joinEUI: "2222222222222222",
         devNwsKey: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
         devAppsKey: "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
         appKey: "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",

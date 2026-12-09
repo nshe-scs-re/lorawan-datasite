@@ -5,7 +5,9 @@ This repo contains all related code for a senior project.
 Navigate to root of the project folder and run:
 `docker compose up -d --build`
 
-Having the application stood up via Docker allows for all components to run simultaneously without needing to have a terminal open for every single component. Application should be available via https://localhost:8080 after running the command. Site hosting to be tackled in the Spring.
+Having the application stood up via Docker allows for all components to run simultaneously without needing to have a terminal open for every single component. Application should be available via http://localhost:8080 after running the command. The local Nginx configuration listens for HTTP, not HTTPS.
+
+On Linux, if Docker reports `permission denied` for `/var/run/docker.sock`, run the command with `sudo`. Adding your account to the `docker` group avoids `sudo` but grants root-equivalent control of the machine.
 
 If you run into a 502 Bad Gateway error, Nginx may be holding onto stale IP address. To fix, restart the nginx container:
 `docker compose restart nginx`
@@ -26,6 +28,30 @@ or
 `npm run test -- OnboardSensorRequest`
 
 To keep Vitest running and rerun tests as files change, use `npm test:watch`.
+
+## Login, onboarding, and sensor workflow
+
+### Log in and register
+
+- Open **Log in** in the site navigation and submit your email and password. The UI sends a `POST /api/logins` request to the existing Login API.
+- Use **Register** on the same page to create an account with first name, last name, email, and a password of at least eight characters. The UI sends `POST /api/logins/register`; after registration, log in with the new account.
+- After a successful login, **Onboarding** appears in the navigation. **Log out** removes it. The saved profile is kept in browser `sessionStorage` for the current tab.
+- The onboarding form is available to signed-in users and submits through `OnboardingService.submitRequest()`. It collects the POC name/email, device credentials, type/make/model, project association, coordinates, deployment date, existing close-up/context image asset IDs, and optional comments. Contact values are prefilled from login and editable. Device type choices are `soil_moisture`, `air_temperature`, and `tilt`; project association is a text field until an approved project list exists.
+- The form includes JoinEUI because the existing request model and API require it, although it was not in the supplied field list. The API accepts image asset IDs rather than uploads, so the form does not upload photo files.
+
+The current Login API returns a user profile but does not issue an authenticated session or token. The login state only controls what the browser displays; it is not authorization, and it does not protect API endpoints from direct requests. Add server-side session/token validation before treating onboarding access or other protected operations as secure.
+
+### Map and sensor data
+
+- The device map loads sensors through `SensorService.getAllSensors()`. For local development without the SCS-RE database, keep `USE_MOCK_SENSORS` set to `true` in `src/ui/src/features/test_sensors/mockSensors.ts`.
+- Hover over or click a map marker to open its compact, auto-positioned preview. Use **View sensor data** in the preview to open the sensor data page. Marker colors identify sensor type and fade toward gray as readings age; sensors are offline after 24 hours without a reading. The current-value indicator on the sensor data page uses that sensor's historical 5th–95th percentile range.
+- The sensor data page shows the sensor name/classification, project, deployment date, connection status, current value, photos/placeholders, all loaded readings in a table, CSV download, and a link to the graph page.
+- The graph page shows the selected sensor's full available time series and data table without filter controls. It offers CSV export and SVG graph download; the plotted measurement is chosen automatically based on sensor classification. Historical data is requested from each sensor's deployment date so the map can calculate percentiles. Large deployments may make map loading take longer.
+- Actual deployment images are not served by the current asset API. The UI shows the project's default fallback images and indicates when a non-default asset ID cannot be resolved; image-serving support is needed to show uploaded deployment photos.
+
+## About menu
+
+The **About** navigation dropdown contains Overview, FAQs, Meet the team, Partners, Data policy, and Contact us. The Overview and team pages use the supplied project and team descriptions. FAQ answers, partner details/links, the approved data policy (including the network name), and the contact email still need to be provided to complete their sections.
 
 ## Web asset database tool
 ### How to run
@@ -159,6 +185,8 @@ If any of the SCS-RE host, name, user or password values are missing, the regist
 ## Login API
 
 The login api contains two post options. Login or Register. Login expects a json with fields for `email, password` and the Register expects a json with fields `first_name, last_name, email, password`. If a login is successful, then it will return all but the user's hashed password as a response. If a register is successful, it will return a 201 response code and the user information (without the password).
+
+The login API uses `db/user_logins/user_login.db`, which is initialized from `db/user_logins/user_login_schema.sql`. If you change the schema, initialize the database with the project’s database setup before running the API.
 
 ## Download CSV
 

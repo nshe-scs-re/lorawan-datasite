@@ -12,6 +12,7 @@ services:
       - ui
       - login-asset-api
       - science-data-api
+      - onboarding-api
     restart: unless-stopped
 
   ui:
@@ -34,7 +35,8 @@ services:
       - "3000"
     environment:
       PORT: 3000
-      DB_PATH: /app/db/web_assets/web_assets.db
+      # Nick fixed registration: point the login API at the database containing user_information.
+      DB_PATH: /app/db/user_logins/user_login.db
     volumes:
       - ./db:/app/db
     restart: unless-stopped
@@ -58,4 +60,15 @@ services:
       SCSRE_DB_SSL: ${SCSRE_DB_SSL:-true}
     volumes:
       - ./db:/app/db
+    restart: unless-stopped
+
+  onboarding-api:
+    # Nick fixed startup: define the Go service Nginx already routes onboarding requests to.
+    build:
+      context: ./src/onboarding-api
+      dockerfile: Dockerfile
+    image: onboarding-api
+    container_name: onboarding-api
+    expose:
+      - "8081"
     restart: unless-stopped

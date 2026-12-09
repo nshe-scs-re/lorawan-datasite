@@ -1,13 +1,12 @@
 const express = require("express");
 
-const onboardingRoutes = require("./routes/onboarding.routes");
 const sensorsRoutes = require("./routes/sensors.routes");
 
 const app = express();
 
 app.use(express.json());
 
-app.use("/api/onboarding", onboardingRoutes);
+// Nick fixed startup: onboarding is served by the separate Go onboarding-api service.
 app.use("/api/sensors", sensorsRoutes);
 
 // api health check

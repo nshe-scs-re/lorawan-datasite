@@ -4,9 +4,42 @@ export function renderHeader(
     pages: string[], 
     activePage: string, 
     menuOpen: boolean,
+    aboutMenuOpen: boolean,
 ): string {
     // Reuse the same button markup for desktop and mobile navigation.
     const pageButton = (page: string) => {
+        if (page === "About") {
+            const aboutPages = [
+                ["About", "Overview"],
+                ["About: FAQs", "FAQs"],
+                ["About: Meet the team", "Meet the team"],
+                ["About: Partners", "Partners"],
+                ["About: Data policy", "Data policy"],
+                ["About: Contact us", "Contact us"],
+            ];
+            const isCurrent = activePage.startsWith("About");
+            return `
+                <div class="about-nav ${aboutMenuOpen ? "is-open" : ""}">
+                    <button
+                        type="button"
+                        class="nav-button about-toggle ${isCurrent ? "is-current" : ""}"
+                        aria-expanded="${aboutMenuOpen}"
+                        aria-haspopup="true"
+                    >About <span aria-hidden="true">▾</span></button>
+                    <div class="about-dropdown" ${aboutMenuOpen ? "" : "hidden"}>
+                        ${aboutPages.map(([route, label]) => `
+                            <button
+                                type="button"
+                                class="about-dropdown__item ${activePage === route ? "is-current" : ""}"
+                                data-page="${route}"
+                                ${activePage === route ? 'aria-current="page"' : ""}
+                            >${label}</button>
+                        `).join("")}
+                    </div>
+                </div>
+            `;
+        }
+
         const isCurrent = page === activePage;
 
         return `<button 
