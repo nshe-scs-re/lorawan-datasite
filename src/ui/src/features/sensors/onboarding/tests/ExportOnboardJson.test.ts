@@ -40,6 +40,7 @@ test("export onboard request JSON", () => {
             )
         ),
         "12345678",
+        "2222222222222222",
         "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
         "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
         "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",

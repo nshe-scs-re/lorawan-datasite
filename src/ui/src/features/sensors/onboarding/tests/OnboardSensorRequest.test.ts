@@ -34,6 +34,7 @@ test("Validation function in onboarding does not allow a small devEUI value", ()
                 )
             ),
             "12345678",
+            "2222222222222222",
             "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
             "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
             "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
@@ -70,6 +71,7 @@ test("Validation function in onboarding allows a valid request", () => {
                 )
             ),
             "12345678",
+            "2222222222222222",
             "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
             "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
             "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
@@ -106,6 +108,7 @@ test("Validation function in onboarding does not allow for a single empty string
                 )
             ),
             "",
+            "2222222222222222",
             "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
             "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
             "",
@@ -148,6 +151,7 @@ test("ConvertToJson includes every field of the onboard request", () => {
             )
         ),
         "12345678",
+        "2222222222222222",
         "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
         "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
         "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
@@ -218,6 +222,7 @@ test("Validation function in onboarding requires an email", () => {
                 )
             ),
             "12345678",
+            "2222222222222222",
             "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
             "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
             "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",

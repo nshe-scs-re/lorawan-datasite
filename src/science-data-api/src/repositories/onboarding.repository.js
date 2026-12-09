@@ -28,6 +28,7 @@ const createRequest = db.transaction((request) => {
             device_type,
             dev_eui,
             dev_address,
+            join_eui,
             nws_key,
             app_s_key,
             otaa_app_key,
@@ -41,7 +42,7 @@ const createRequest = db.transaction((request) => {
                 FROM sensor_type
                 WHERE make = ? AND model = ?
             ),
-            ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+            ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
         )
     `).run(
         requestId,
@@ -51,6 +52,7 @@ const createRequest = db.transaction((request) => {
         request.deviceType,
         request.devEUI,
         request.devAddr,
+        request.joinEUI,
         request.devNwsKey,
         request.devAppsKey,
         request.appKey,
@@ -141,6 +143,7 @@ function getApprovedRequest(requestId) {
             dm.device_type,
             dm.dev_eui,
             dm.dev_address,
+            dm.join_eui,
             dm.nws_key,
             dm.app_s_key,
             dm.otaa_app_key,

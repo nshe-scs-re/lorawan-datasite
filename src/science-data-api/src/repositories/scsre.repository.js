@@ -18,6 +18,7 @@ function isConfigured() {
 //   $13 project_name        $14 contact_first_name     $15 contact_last_name
 //   $16 contact_email       $17 deployment_datetime    $18 latitude
 //   $19 longitude           $20 comments (JSON)        $21 images (JSON)
+//   $22 join_eui
 async function registerSensor(sensor) {
     const result = await pool.query(`
         WITH new_device AS (
@@ -79,6 +80,7 @@ async function registerSensor(sensor) {
                 name,
                 dev_eui,
                 dev_address,
+                join_eui,
                 nws_key,
                 app_s_key,
                 otaa_app_key,
@@ -92,6 +94,7 @@ async function registerSensor(sensor) {
                 $4,
                 $5,
                 $6,
+                $22,
                 $7,
                 $8,
                 $9,
@@ -172,7 +175,8 @@ async function registerSensor(sensor) {
         sensor.latitude,
         sensor.longitude,
         sensor.comments,
-        sensor.images
+        sensor.images,
+        sensor.join_eui
     ]);
 
     return result.rows[0].device_id;

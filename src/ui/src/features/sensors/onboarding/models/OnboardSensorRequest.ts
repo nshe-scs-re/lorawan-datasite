@@ -5,6 +5,7 @@ import { ProjectHistory } from '../../sensor_information/models/ProjectHistory';
 export class OnboardSensorRequest extends SensorInformation {
     requestId:number = -1; // Set to -1 as default. Set based on db request id
     devAddr:string;
+    joinEUI:string;
     devNwsKey:string;
     devAppsKey:string;
     appKey:string;
@@ -15,9 +16,10 @@ export class OnboardSensorRequest extends SensorInformation {
     devModel:string;
   
     constructor(devEUI:string, devName:string, deviceType:string, comments:SensorComment[], closeUpAssetId:number, contextAssetId:number, history:ProjectHistory,
-                devAddr:string, devNwsKey:string, devAppsKey:string, appKey:string, atPin:string, otaPin:string, serialNo:string, devMake:string, devModel:string){
+                devAddr:string, joinEUI:string, devNwsKey:string, devAppsKey:string, appKey:string, atPin:string, otaPin:string, serialNo:string, devMake:string, devModel:string){
         super(devEUI, devName, deviceType, comments, closeUpAssetId, contextAssetId, history);
         this.devAddr = devAddr;
+        this.joinEUI = joinEUI;
         this.devNwsKey = devNwsKey;
         this.devAppsKey = devAppsKey;
         this.appKey = appKey;
@@ -40,6 +42,10 @@ export class OnboardSensorRequest extends SensorInformation {
 
     getDevAddr():string{
         return this.devAddr;
+    }
+
+    getJoinEUI():string{
+        return this.joinEUI;
     }
 
     getDevNwsKey():string{
@@ -82,6 +88,10 @@ export class OnboardSensorRequest extends SensorInformation {
         this.devAddr = newDevAddr;
     }
 
+    setJoinEUI(newJoinEUI:string){
+        this.joinEUI = newJoinEUI;
+    }
+
     setDevNwsKey(newDevNwsKey:string){
         this.devNwsKey = newDevNwsKey;
     }
@@ -117,7 +127,7 @@ export class OnboardSensorRequest extends SensorInformation {
     validateFields():boolean {
         // All fields needed for the request in the erd
         const required = [
-        this.devEUI, this.devName, this.deviceType, this.devAddr,
+        this.devEUI, this.devName, this.deviceType, this.devAddr, this.joinEUI,
         this.devNwsKey, this.devAppsKey, this.appKey,
         this.atPin, this.otaPin, this.serialNo, this.devMake, this.devModel,
         this.projectHistory.getProject().title, this.projectHistory.contactFName,
@@ -128,6 +138,7 @@ export class OnboardSensorRequest extends SensorInformation {
         if (!required.every(value => value.trim().length > 0)) return false;
         if (!/^[0-9a-fA-F]{16}$/.test(this.devEUI)) return false;
         if (!/^[0-9a-fA-F]{8}$/.test(this.devAddr)) return false;
+        if (this.joinEUI.length !== 16) return false;
         if (![this.devNwsKey, this.devAppsKey, this.appKey].every(value => /^[0-9a-fA-F]{32}$/.test(value))) return false;
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.projectHistory.email)) return false;
 
@@ -147,6 +158,7 @@ export class OnboardSensorRequest extends SensorInformation {
             email: history.getEmail(),
             devEUI: this.devEUI,
             devAddr: this.devAddr,
+            joinEUI: this.joinEUI,
             devNwsKey: this.devNwsKey,
             devAppsKey: this.devAppsKey,
             appKey: this.appKey,
