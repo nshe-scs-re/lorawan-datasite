@@ -55,10 +55,10 @@ services:
       DB_PATH: /app/db/onboarding_requests/onboarding_request.db
       # SCS-RE database credentials.
       SCSRE_DB_HOST: ${SCSRE_DB_HOST:-}
+      SCSRE_DB_PORT: ${SCSRE_DB_PORT:-}
       SCSRE_DB_NAME: ${SCSRE_DB_NAME:-}
       SCSRE_DB_USER: ${SCSRE_DB_USER:-}
       SCSRE_DB_PASSWORD: ${SCSRE_DB_PASSWORD:-}
-      SCSRE_DB_SSL: ${SCSRE_DB_SSL:-true}
     volumes:
       - ./db:/app/db
     restart: unless-stopped

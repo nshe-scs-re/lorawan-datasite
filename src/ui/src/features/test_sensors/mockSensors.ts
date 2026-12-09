@@ -12,7 +12,7 @@ import { SensorComment } from "../sensors/sensor_information/models/SensorCommen
 // instead of calling the science-data-api. Set this to false once the
 // SCS-RE credentials are in the root .env. Or set to true to test the
 // web app without connecting to the db
-export const USE_MOCK_SENSORS = true;
+export const USE_MOCK_SENSORS = false;
 
 const mockProject1 = new Project("Jacob's Home Test");
 const mockProject2 = new Project("Gotta be a second project name here fs");

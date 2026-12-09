@@ -8,7 +8,6 @@ const {
     SCSRE_DB_NAME,
     SCSRE_DB_USER,
     SCSRE_DB_PASSWORD,
-    SCSRE_DB_SSL
 } = process.env;
 
 let pool = null;
@@ -20,8 +19,6 @@ if (SCSRE_DB_HOST && SCSRE_DB_NAME && SCSRE_DB_USER && SCSRE_DB_PASSWORD) {
         database: SCSRE_DB_NAME,
         user: SCSRE_DB_USER,
         password: SCSRE_DB_PASSWORD,
-        // SSL is on unless SCSRE_DB_SSL is "false"
-        ssl: SCSRE_DB_SSL === "false" ? false : { rejectUnauthorized: true }
     });
 
     pool.on("error", (error) => {
