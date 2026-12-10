@@ -9,11 +9,23 @@ export const MAX_TIME_SINCE_DATA_MS = 24 * 60 * 60 * 1000;
 export class MapSensor extends SensorInformation{
     connectionStatus:boolean = true;
     sensorData:Data[];
+    // Kind of data reported (soil_moisture / air_temperature / tilt). deviceType is the broad classification.
+    dataType:string | null;
 
-    constructor(devEUI: string, devName: string, deviceType: string, comments: SensorComment[], closeUpAssetId:number, contextAssetId:number, history: ProjectHistory, 
-                sensorData: Data[]){
+    constructor(devEUI: string, devName: string, deviceType: string, comments: SensorComment[], closeUpAssetId:number, contextAssetId:number, history: ProjectHistory,
+                sensorData: Data[], dataType: string | null = null){
         super(devEUI, devName, deviceType, comments, closeUpAssetId, contextAssetId, history);
         this.sensorData = sensorData;
+        this.dataType = dataType;
+    }
+
+    // Falls back to the latest reading's type when no data type was given
+    getDataType():string | null{
+        return this.dataType ?? this.sensorData.at(-1)?.getDataType() ?? null;
+    }
+
+    setDataType(newDataType:string | null){
+        this.dataType = newDataType;
     }
 
     getConnectionStatus():boolean{

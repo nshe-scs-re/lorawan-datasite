@@ -5,6 +5,7 @@ type ProjectHistory struct {
     ProjectHistoryID int
     DeviceID         int
     ProjectID        int
+    DeviceName       string // the device name is stored per deployment
     ContactFirstName string
     ContactLastName  string
     Email            string

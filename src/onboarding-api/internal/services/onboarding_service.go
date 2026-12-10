@@ -23,7 +23,6 @@ func ProcessOnboardingRequest(req requests.OnboardingRequest) (
 
     // 2. Create SensorMetadata model
     sensor := models.SensorMetadata{
-        Name:       req.DevName,
         DevEUI:     req.DevEUI,
         DevAddress: req.DevAddr,
         JoinEUI:    req.JoinEUI,
@@ -37,6 +36,7 @@ func ProcessOnboardingRequest(req requests.OnboardingRequest) (
 
     // 3. Create ProjectHistory model
     projectHistory := models.ProjectHistory{
+        DeviceName:       req.DevName,
         ContactFirstName: req.ContactFName,
         ContactLastName:  req.ContactLName,
         Email:            req.Email,

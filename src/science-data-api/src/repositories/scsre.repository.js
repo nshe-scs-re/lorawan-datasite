@@ -12,7 +12,7 @@ function isConfigured() {
 // `sensor` is a row from onboardingRepository.getApprovedRequest().
 // Params:
 //   $1 device_type          $2 make                    $3 model
-//   $4 name                 $5 dev_eui                 $6 dev_address
+//   $4 device_name          $5 dev_eui                 $6 dev_address
 //   $7 nws_key              $8 app_s_key               $9 otaa_app_key
 //   $10 at_pin              $11 ota_pin                $12 serial_no
 //   $13 project_name        $14 contact_first_name     $15 contact_last_name
@@ -77,7 +77,6 @@ async function registerSensor(sensor) {
             INSERT INTO sensor_metadata (
                 sensor_metadata_id,
                 sensor_type_id,
-                name,
                 dev_eui,
                 dev_address,
                 join_eui,
@@ -91,7 +90,6 @@ async function registerSensor(sensor) {
             SELECT
                 d.device_id,
                 t.sensor_type_id,
-                $4,
                 $5,
                 $6,
                 $22,
@@ -108,6 +106,7 @@ async function registerSensor(sensor) {
             INSERT INTO project_history (
                 device_id,
                 project_id,
+                device_name,
                 contact_first_name,
                 contact_last_name,
                 email,
@@ -118,6 +117,7 @@ async function registerSensor(sensor) {
             SELECT
                 d.device_id,
                 p.project_id,
+                $4,
                 $14,
                 $15,
                 $16,
@@ -155,7 +155,7 @@ async function registerSensor(sensor) {
 
         SELECT device_id FROM new_device
     `, [
-        sensor.device_type,
+        sensor.device_type, // classification: sensor / border gateway / relay gateway
         sensor.make,
         sensor.model,
         sensor.name,

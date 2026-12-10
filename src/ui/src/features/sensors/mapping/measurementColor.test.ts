@@ -3,17 +3,18 @@ import { mockSensors } from "../../test_sensors/mockSensors";
 import { MapSensor } from "./models/MapSensor";
 import { getSensorFreshnessColor } from "./measurementColor";
 
-function sensorOfType(deviceType: string): MapSensor {
+function sensorOfType(dataType: string): MapSensor {
     const source = mockSensors[0];
     return new MapSensor(
         source.getDevEUI(),
         source.getDevName(),
-        deviceType,
+        "sensor",
         [],
         -1,
         -1,
         source.getProjectHistory(),
         source.getSensorData(),
+        dataType,
     );
 }
 

@@ -27,7 +27,7 @@ function validFormData(): FormData {
         otaPin: "222222",
         serialNo: "SN12345678",
         devName: "Soil Sensor",
-        deviceType: "soil_moisture",
+        deviceType: "sensor",
         devMake: "Dragino",
         devModel: "LSE01",
         projectAssociation: "Field project",
@@ -50,7 +50,9 @@ test("renders onboarding fields and pre-fills editable login contact information
     expect(markup).toContain('name="contactLName" required value="Lovelace"');
     expect(markup).toContain('name="email" required value="ada@example.com"');
     expect(markup).toContain('name="joinEUI"');
-    expect(markup).toContain('<option value="soil_moisture">Soil moisture</option>');
+    expect(markup).toContain('<option value="sensor">Sensor</option>');
+    expect(markup).toContain('<option value="border gateway">Border gateway</option>');
+    expect(markup).toContain('<option value="relay gateway">Relay gateway</option>');
     expect(markup).toContain('name="imageCloseUpAssetId"');
     expect(markup).toContain('name="imageContextAssetId"');
     expect(markup).toContain('name="longitude" required placeholder="e.g. -119.8138" min="-180" max="180" step="any"');
@@ -71,7 +73,7 @@ test("builds a validated API request from form values", () => {
         email: "ada@example.com",
         devEUI: "1111111111111111",
         joinEUI: "2222222222222222",
-        deviceType: "soil_moisture",
+        deviceType: "sensor",
         longitude: -119.8138,
         latitude: 39.5296,
         imageCloseUpAssetId: 3,

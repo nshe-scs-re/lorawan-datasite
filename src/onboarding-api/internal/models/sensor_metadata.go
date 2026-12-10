@@ -3,7 +3,6 @@ package models
 type SensorMetadata struct {
     SensorMetadataID  int
     SensorTypeID      int
-    Name              string
     DevEUI            string
     DevAddress        string
     JoinEUI           string

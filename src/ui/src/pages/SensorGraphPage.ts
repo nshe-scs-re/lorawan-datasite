@@ -134,7 +134,7 @@ export function renderSensorGraphPage(isActive: boolean, selectedSensor: MapSens
         Object.keys(reading.getMeasurements()).filter((key) => key !== "sensorInt"),
     ))];
     const preferredMeasurement = selectedSensor
-        ? primaryMeasurements[selectedSensor.getDeviceType()]
+        ? primaryMeasurements[selectedSensor.getDataType() ?? ""]
         : undefined;
     const parameter = preferredMeasurement && availableMeasurements.includes(preferredMeasurement)
         ? preferredMeasurement

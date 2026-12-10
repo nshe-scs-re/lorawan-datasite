@@ -14,6 +14,7 @@ const SENSORS_API = "/api/sensors";
 interface SensorRow {
     device_id: number;
     device_type: string;
+    data_type: string | null;
     dev_eui: string;
     name: string;
     project_name: string;
@@ -75,6 +76,7 @@ async function rowToMapSensor(row: SensorRow): Promise<MapSensor> {
         row.context_image_id ?? -1,
         history,
         sensorData,
+        row.data_type,
     );
 }
 

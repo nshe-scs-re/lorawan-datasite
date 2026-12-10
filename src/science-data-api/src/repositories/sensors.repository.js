@@ -5,8 +5,15 @@ const pool = require("../../scsre_db");
 const SENSOR_SELECT_SQL = `
     SELECT d.device_id,
         d.device_type,
+        -- The kind of data a sensor reports comes from which data table its dev_eui appears in.
+        -- NULL if the sensor has never reported.
+        CASE
+            WHEN EXISTS (SELECT 1 FROM soil_moisture   WHERE dev_eui = sm.dev_eui) THEN 'soil_moisture'
+            WHEN EXISTS (SELECT 1 FROM air_temperature WHERE dev_eui = sm.dev_eui) THEN 'air_temperature'
+            WHEN EXISTS (SELECT 1 FROM tilt            WHERE dev_eui = sm.dev_eui) THEN 'tilt'
+        END AS data_type,
         sm.dev_eui,
-        sm.name,
+        ph.device_name AS name,
         p.project_name,
         ph.contact_first_name,
         ph.contact_last_name,
@@ -20,11 +27,11 @@ const SENSOR_SELECT_SQL = `
     FROM device d
     JOIN sensor_metadata sm ON sm.sensor_metadata_id = d.device_id
 
-    -- current deployment
+    -- current deployment (removed devices have a removal_datetime and are skipped)
     JOIN LATERAL (
         SELECT *
             FROM project_history
-        WHERE device_id = d.device_id
+        WHERE device_id = d.device_id AND removal_datetime IS NULL
         ORDER BY deployment_datetime DESC
         LIMIT 1
     ) ph ON TRUE
@@ -62,7 +69,7 @@ const SENSOR_SELECT_SQL = `
 async function getAllSensors() {
     const result = await pool.query(`
         ${SENSOR_SELECT_SQL}
-        ORDER BY sm.name
+        ORDER BY ph.device_name
     `);
 
     return result.rows;
@@ -83,7 +90,7 @@ async function getSensorsWithinRange(longMin, longMax, latMin, latMax) {
     const result = await pool.query(`
         ${SENSOR_SELECT_SQL}
         WHERE ph.longitude BETWEEN $1 AND $2 AND ph.latitude BETWEEN $3 AND $4
-        ORDER BY sm.name
+        ORDER BY ph.device_name
     `, [longMin, longMax, latMin, latMax]);
 
     return result.rows;

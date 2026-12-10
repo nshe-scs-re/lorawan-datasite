@@ -41,7 +41,8 @@ export function buildOnboardSensorRequest(
     formData: FormData,
 ): OnboardSensorRequest {
     const deviceType = formString(formData, "deviceType");
-    if (!["soil_moisture", "air_temperature", "tilt"].includes(deviceType)) {
+    // Must match device.device_type in the SCS-RE db
+    if (!["sensor", "border gateway", "relay gateway"].includes(deviceType)) {
         throw new Error("Select a supported device type.");
     }
 
@@ -168,9 +169,9 @@ export function renderOnboardingPage(
                         <label for="onboard-device-type">Device type (classification)</label>
                         <select id="onboard-device-type" name="deviceType" required>
                             <option value="">Select a classification</option>
-                            <option value="soil_moisture">Soil moisture</option>
-                            <option value="air_temperature">Air temperature</option>
-                            <option value="tilt">Tilt</option>
+                            <option value="sensor">Sensor</option>
+                            <option value="border gateway">Border gateway</option>
+                            <option value="relay gateway">Relay gateway</option>
                         </select>
                         ${renderField("onboard-device-make", "Device make", "devMake")}
                         ${renderField("onboard-device-model", "Device model", "devModel")}

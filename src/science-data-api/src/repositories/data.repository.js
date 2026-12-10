@@ -36,8 +36,8 @@ const SENSOR_DATA_SQL = `
         NULL::NUMERIC,
         NULL::NUMERIC,
         NULL::NUMERIC,
-        t.roll,
-        t.pitch
+        t.roll_degrees,
+        t.pitch_degrees
     FROM tilt t
     WHERE t.dev_eui = $1
 `;

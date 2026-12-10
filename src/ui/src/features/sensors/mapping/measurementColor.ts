@@ -43,7 +43,7 @@ function colorToHex(color: number[]): string {
 
 // Keep sensor types distinct while fading older readings to gray over 24 hours.
 export function getSensorFreshnessColor(sensor: MapSensor, now = Date.now()): string {
-    const typeColor = sensorTypeColors[sensor.getDeviceType()];
+    const typeColor = sensorTypeColors[sensor.getDataType() ?? ""];
     const latestTime = sensor.getSensorData().at(-1)?.getGatewayTime().getTime();
     if (!typeColor || latestTime === undefined) return colorToHex(offlineColor);
 
@@ -57,7 +57,7 @@ export function getSensorFreshnessColor(sensor: MapSensor, now = Date.now()): st
 
 // Color a sensor's latest domain measurement against its historical 5th-95th percentiles.
 export function getSensorValueColor(sensor: MapSensor): string {
-    const key = sensorValueKeys[sensor.getDeviceType()];
+    const key = sensorValueKeys[sensor.getDataType() ?? ""];
     if (!key) return "#808080";
 
     const values = sensor.getSensorData()
@@ -78,7 +78,7 @@ export function getSensorValueColor(sensor: MapSensor): string {
 }
 
 export function getSensorValueLabel(sensor: MapSensor): string | null {
-    const key = sensorValueKeys[sensor.getDeviceType()];
+    const key = sensorValueKeys[sensor.getDataType() ?? ""];
     if (!key) return null;
     const value = sensor.getSensorData().at(-1)?.getMeasurements()[key];
     return typeof value === "number" && Number.isFinite(value)
