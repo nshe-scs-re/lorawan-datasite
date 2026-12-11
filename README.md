@@ -166,6 +166,11 @@ Located in `src/science-data-api`. It talks to two databases:
 | GET | `/api/sensors/:devEUI` | none | `getSensor` |
 | GET | `/api/sensors/:devEUI/data/latest` | none | `getLatestData` |
 | GET | `/api/sensors/:devEUI/data?minDate=&maxDate=` | ISO dates | `getDataInDateRange` |
+| GET | `/api/projects/names` | none | project association in onboarding form |
+
+### Project names
+
+`GET /api/projects/names` returns every unique project name in the SCS-RE `project` table, sorted A–Z, as a plain array of strings. Empty or missing names are left out. It is meant to fill the project dropdown on the onboarding request form. Because `registerSensor` matches projects by exact `project_name`, picking from this list instead of typing the name stops typos from creating duplicate projects.
 
 ### Configuration
 

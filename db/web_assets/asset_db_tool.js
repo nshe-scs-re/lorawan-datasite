@@ -97,6 +97,98 @@ async function main() {
 
 main();
 
+// Longest a table cell line can be before its text wraps onto the next line
+const MAX_CELL_WIDTH = 40;
+
+// Split text into lines no longer than width, breaking on spaces when possible
+function wrapText(text, width) {
+    const lines = [];
+    for (const paragraph of String(text).split("\n")) {
+        let line = "";
+        for (let word of paragraph.split(" ")) {
+            // Hard-break words that are longer than a whole line
+            while (word.length > width) {
+                if (line) {
+                    lines.push(line);
+                    line = "";
+                }
+                lines.push(word.slice(0, width));
+                word = word.slice(width);
+            }
+
+            if (!line) {
+                line = word;
+            } else if (line.length + 1 + word.length <= width) {
+                line += " " + word;
+            } else {
+                lines.push(line);
+                line = word;
+            }
+        }
+        lines.push(line);
+    }
+    return lines;
+}
+
+// Print rows like console.table, but wrap long values onto multiple lines
+function printTable(rows) {
+    const columns = Object.keys(rows[0]);
+
+    // Wrap every cell, then size each column to its widest line
+    const wrappedRows = rows.map(row => columns.map(column =>
+        wrapText(row[column] ?? "", MAX_CELL_WIDTH)
+    ));
+    const widths = columns.map((column, i) => Math.max(
+        column.length,
+        ...wrappedRows.map(cells => Math.max(...cells[i].map(line => line.length)))
+    ));
+
+    const border = (left, middle, right) =>
+        left + widths.map(width => "─".repeat(width + 2)).join(middle) + right;
+    const printLine = values =>
+        console.log("│" + values.map((value, i) => ` ${value.padEnd(widths[i])} `).join("│") + "│");
+
+    console.log(border("┌", "┬", "┐"));
+    printLine(columns);
+    console.log(border("├", "┼", "┤"));
+    wrappedRows.forEach((cells, rowIndex) => {
+        const height = Math.max(...cells.map(lines => lines.length));
+        for (let lineIndex = 0; lineIndex < height; lineIndex++) {
+            printLine(cells.map(lines => lines[lineIndex] ?? ""));
+        }
+        console.log(rowIndex < wrappedRows.length - 1 ? border("├", "┼", "┤") : border("└", "┴", "┘"));
+    });
+}
+
+// Let the user pick one or more categories by number (e.g. "1, 3, 5").
+// When allowBlank is true, blank input returns an empty array (keep current categories).
+async function selectCategories(allowBlank) {
+    console.log("\nCategories:");
+    CATEGORY_OPTIONS.forEach((name, index) => console.log(`  ${index + 1}. ${name}`));
+
+    while (true) {
+        const input = (await rl.question("Select categories by number (comma-separated): ")).trim();
+        if (!input && allowBlank) {
+            return [];
+        }
+
+        const selections = input.split(",").map(value => value.trim()).filter(Boolean).map(Number);
+        const valid = selections.length > 0 && selections.every(
+            selection => Number.isInteger(selection) && CATEGORY_OPTIONS[selection - 1]
+        );
+
+        if (valid) {
+            // Remove duplicates while keeping the order entered
+            return [...new Set(selections.map(selection => CATEGORY_OPTIONS[selection - 1]))];
+        }
+
+        console.log(
+            `Please enter numbers from 1 to ${CATEGORY_OPTIONS.length}, separated by commas` +
+            (allowBlank ? ", or leave blank." : ".")
+        );
+    }
+}
+
 // Adding a new asset to the db
 async function addNewAsset(db){
     console.log("\n=== LoRaWAN-TCC Asset Entry ===\n");
@@ -107,19 +199,8 @@ async function addNewAsset(db){
     const filePath = (await rl.question("File path: ")).trim();
     const fileType = (await rl.question("File type: ")).trim();
 
-    // Choose a single category from the allowed list
-    console.log("\nCategories:");
-    CATEGORY_OPTIONS.forEach((name, index) => console.log(`  ${index + 1}. ${name}`));
-
-    let category;
-    while (!category) {
-        const selection = Number((await rl.question("Select a category by number: ")).trim());
-        category = CATEGORY_OPTIONS[selection - 1];
-        if (!Number.isInteger(selection) || !category) {
-            category = undefined;
-            console.log(`Please enter a number from 1 to ${CATEGORY_OPTIONS.length}.`);
-        }
-    }
+    // Choose one or more categories from the allowed list
+    const categories = await selectCategories(false);
 
     const tagsInput = await rl.question(
         "Tags (comma-separated): "
@@ -180,9 +261,11 @@ async function addNewAsset(db){
         );
         const assetId = result.lastInsertRowid;
 
-        insertCategory.run(category);
-        const categoryId = findCategory.get(category).category_id;
-        linkCategory.run(assetId, categoryId);
+        for (const category of categories) {
+            insertCategory.run(category);
+            const categoryId = findCategory.get(category).category_id;
+            linkCategory.run(assetId, categoryId);
+        }
 
         for (const tag of tags) {
             insertTag.run(tag);
@@ -204,7 +287,7 @@ function viewAllAssetIds(db){
     console.log("\n=== Existing Assets ===\n");
 
     const assets = db.prepare(`
-        SELECT a.asset_id, a.title, a.file_path,
+        SELECT a.asset_id, a.title, a.description,
             (SELECT GROUP_CONCAT(c.name, ', ')
              FROM asset_category ac
              JOIN category c ON c.category_id = ac.category_id
@@ -222,7 +305,7 @@ function viewAllAssetIds(db){
         return;
     }
 
-    console.table(assets);
+    printTable(assets);
 }
 
 // Edit a specific asset via the ID
@@ -239,7 +322,7 @@ async function editAsset(db, assetId){
     }
 
     console.log(`\n=== Asset ${assetId} Current Values ===\n`);
-    console.table([asset]);
+    printTable([asset]);
 
     console.log("\n=== Change Information ===\n")
     console.log("(If staying the same, keep blank)")
@@ -255,25 +338,8 @@ async function editAsset(db, assetId){
     const newFilePath = filePath || asset.file_path;
     const newFileType = fileType || asset.file_type;
 
-    // Choose a single category from the allowed list (blank keeps the current one)
-    console.log("\nCategories:");
-    CATEGORY_OPTIONS.forEach((name, index) => console.log(`  ${index + 1}. ${name}`));
-
-    let newCategory;
-    while (true) {
-        const input = (await rl.question("Select a category by number: ")).trim();
-        if (!input) {
-            break;
-        }
-
-        const selection = Number(input);
-        if (Number.isInteger(selection) && CATEGORY_OPTIONS[selection - 1]) {
-            newCategory = CATEGORY_OPTIONS[selection - 1];
-            break;
-        }
-
-        console.log(`Please enter a number from 1 to ${CATEGORY_OPTIONS.length}, or leave blank.`);
-    }
+    // Choose one or more categories (blank keeps the current ones)
+    const newCategories = await selectCategories(true);
 
     const tagsInput = await rl.question(
         "Tags (comma-separated): "
@@ -342,11 +408,13 @@ async function editAsset(db, assetId){
             assetId
         );
 
-        if(newCategory){
+        if(newCategories.length > 0){
             deleteCategories.run(assetId);
-            insertCategory.run(newCategory);
-            const categoryId = findCategory.get(newCategory).category_id;
-            linkCategory.run(assetId, categoryId);
+            for (const category of newCategories) {
+                insertCategory.run(category);
+                const categoryId = findCategory.get(category).category_id;
+                linkCategory.run(assetId, categoryId);
+            }
         }
 
         if(newTags.length > 0){
@@ -388,5 +456,5 @@ function viewAssetDetails(db, assetId){
     }
 
     console.log(`\n=== Viewing Asset ${assetId} ===\n`);
-    console.table([asset]);
+    printTable([asset]);
 }
