@@ -3,21 +3,32 @@ import { SensorComment } from "../../sensor_information/models/SensorComment";
 import { ProjectHistory } from "../../sensor_information/models/ProjectHistory";
 import { Data } from "../../data/models/Data";
 
-// Hours until sensor is considered "disconnected"
-const maxHoursSinceLastData = 12;
+// Sensors are connected while a transmission was received within the past 24 hours.
+export const MAX_TIME_SINCE_DATA_MS = 24 * 60 * 60 * 1000;
 
 export class MapSensor extends SensorInformation{
     connectionStatus:boolean = true;
     sensorData:Data[];
+    // Kind of data reported (soil_moisture / air_temperature / tilt). deviceType is the broad classification.
+    dataType:string | null;
 
-    constructor(devEUI: string, devName: string, deviceType: string, comments: SensorComment[], closeUpAssetId:number, contextAssetId:number, history: ProjectHistory, 
-                sensorData: Data[]){
+    constructor(devEUI: string, devName: string, deviceType: string, comments: SensorComment[], closeUpAssetId:number, contextAssetId:number, history: ProjectHistory,
+                sensorData: Data[], dataType: string | null = null){
         super(devEUI, devName, deviceType, comments, closeUpAssetId, contextAssetId, history);
         this.sensorData = sensorData;
+        this.dataType = dataType;
+    }
+
+    // Falls back to the latest reading's type when no data type was given
+    getDataType():string | null{
+        return this.dataType ?? this.sensorData.at(-1)?.getDataType() ?? null;
+    }
+
+    setDataType(newDataType:string | null){
+        this.dataType = newDataType;
     }
 
     getConnectionStatus():boolean{
-        const maxTimeSinceData = maxHoursSinceLastData*60*60*1000; // Currently 12 hours
         const latestData = this.sensorData.at(-1);
 
         if(!latestData){
@@ -26,10 +37,8 @@ export class MapSensor extends SensorInformation{
             return false;
         }
 
-        if(new Date().getTime() - latestData.getGatewayTime().getTime() > maxTimeSinceData){
-            // Sensor has not received new data within the time period
-            this.connectionStatus = false;
-        }
+        this.connectionStatus =
+            new Date().getTime() - latestData.getGatewayTime().getTime() <= MAX_TIME_SINCE_DATA_MS;
 
         return this.connectionStatus;
     }

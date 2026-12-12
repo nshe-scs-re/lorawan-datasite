@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { renderWelcomePage } from "./WelcomePage.ts";
 
-const pages = ["Welcome", "Device map", "About", "Log in", "Test", "Coming soon"];
+const pages = ["Welcome", "Device map", "About", "Log in", "Coming soon"];
 
 test("renders the welcome content and navigation buttons", () => {
     const markup = renderWelcomePage(pages, true);

@@ -8,10 +8,12 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "coverage": "vitest run --coverage"
   },
   "devDependencies": {
     "@types/leaflet": "^1.9.22",
+    "@vitest/coverage-v8": "^5.1.0",
     "typescript": "^5.8.3",
     "vite": "^6.3.5",
     "vitest": "^5.1.0"

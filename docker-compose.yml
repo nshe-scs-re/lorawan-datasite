@@ -1,38 +1,75 @@
 services:
+
   nginx:
     build:
       context: ./nginx
       dockerfile: Dockerfile
-    image: lorawan-tcc-nginx
-    container_name: lorawan-tcc-nginx
+    image: lora-nginx
+    container_name: lora-nginx
     ports:
       - "8080:80"
     depends_on:
       - ui
-      - onboarding-asset-api
+      - login-asset-api
+      - science-data-api
+      - onboarding-api
     restart: unless-stopped
 
   ui:
     build:
       context: ./src/ui
       dockerfile: Dockerfile
-    image: lorawan-tcc-ui
-    container_name: lorawan-tcc-ui
+    image: lora-ui
+    container_name: lora-ui
     expose:
       - "80"
     restart: unless-stopped
 
-  onboarding-asset-api:
+  login-asset-api:
     build:
-      context: ./src/onboarding-asset-api
+      context: ./src/login-asset-api
       dockerfile: Dockerfile
-    image: lorawan-tcc-api
-    container_name: lorawan-tcc-api
+    image: login-asset-api
+    container_name: login-asset-api
     expose:
       - "3000"
     environment:
       PORT: 3000
-      DB_PATH: /app/db/web_assets/web_assets.db
+      # Nick fixed registration: point the login API at the database containing user_information.
+      DB_PATH: /app/db/user_logins/user_login.db
+      ASSET_DB_PATH: /app/db/web_assets/web_assets.db
     volumes:
       - ./db:/app/db
+    restart: unless-stopped
+
+  science-data-api:
+    build:
+      context: ./src/science-data-api
+      dockerfile: Dockerfile
+    image: science-api
+    container_name: science-api
+    expose:
+      - "3001"
+    environment:
+      PORT: 3001
+      DB_PATH: /app/db/onboarding_requests/onboarding_request.db
+      # SCS-RE database credentials.
+      SCSRE_DB_HOST: ${SCSRE_DB_HOST:-}
+      SCSRE_DB_PORT: ${SCSRE_DB_PORT:-}
+      SCSRE_DB_NAME: ${SCSRE_DB_NAME:-}
+      SCSRE_DB_USER: ${SCSRE_DB_USER:-}
+      SCSRE_DB_PASSWORD: ${SCSRE_DB_PASSWORD:-}
+    volumes:
+      - ./db:/app/db
+    restart: unless-stopped
+
+  onboarding-api:
+    # Nick fixed startup: define the Go service Nginx already routes onboarding requests to.
+    build:
+      context: ./src/onboarding-api
+      dockerfile: Dockerfile
+    image: onboarding-api
+    container_name: onboarding-api
+    expose:
+      - "8081"
     restart: unless-stopped

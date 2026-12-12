@@ -6,7 +6,7 @@ PRAGMA foreign_keys = ON;
 -- Asset data for website.
 CREATE TABLE IF NOT EXISTS asset (
     asset_id INTEGER PRIMARY KEY,
-    title TEXT NOT NULL CHECK (length(trim(title)) > 0),
+    title TEXT NOT NULL UNIQUE CHECK (length(trim(title)) > 0),
     description TEXT,
     file_path TEXT NOT NULL UNIQUE CHECK (length(trim(file_path)) > 0),
     file_type TEXT NOT NULL CHECK (length(trim(file_type)) > 0),

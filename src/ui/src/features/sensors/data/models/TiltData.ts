@@ -4,6 +4,7 @@ export class TiltData extends Data{
     roll:number;
     pitch:number;
     override hexColor:string = "#ADD8E6";
+    override dataType:string = "tilt";
 
     constructor(gatewayTime:Date, roll:number, pitch:number){
         super(gatewayTime);

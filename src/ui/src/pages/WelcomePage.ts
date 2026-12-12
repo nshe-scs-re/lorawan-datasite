@@ -16,7 +16,7 @@ export function renderWelcomePage(
                 <div class="page-buttons">
                     ${/* The app handles these with the same delegated navigation as the header. */
                     pages.slice(1).map((page, index) => {
-                        const isAvailable = ["Welcome", "Device map", "About", "Log in", "Test"].includes(page);
+                        const isAvailable = ["Welcome", "Device map", "About", "Onboarding", "Log in"].includes(page);
                         return `<button type="button" data-page="${page}" ${isAvailable ? "" : "disabled"}><span>0${index + 2}</span>${page}<small>${isAvailable ? "Open page" : "In Development"}</small></button>`;
                     }).join("")}
                 </div>

@@ -17,6 +17,8 @@ test("renders the map page and its accessible map region", () => {
     expect(markup).toContain("<h1 id=\"device-map-title\">Device map</h1>");
     expect(markup).toContain('id="sensor-map"');
     expect(markup).toContain('aria-label="Interactive map of deployed sensors"');
+    expect(markup).toContain("Hover or click for preview; use its button to view data.");
+    expect(markup).toContain("Marker color identifies sensor type and fades toward gray");
     expect(markup).not.toContain(" hidden>");
 });
 
