@@ -18,7 +18,7 @@ jobs:
 
     defaults:
       run:
-        working-directory: src/login-api
+        working-directory: src/login-asset-api
 
     steps:
       - name: Checkout Repository
