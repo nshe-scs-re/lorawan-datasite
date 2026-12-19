@@ -2,7 +2,7 @@ import * as L from "leaflet";
 import { getAllSensors } from "../features/sensors/mapping/services/SensorService";
 import type { MapSensor } from "../features/sensors/mapping/models/MapSensor";
 import { getSensorFreshnessColor, getSensorValueLabel } from "../features/sensors/mapping/measurementColor";
-import closeUpFallback from "../features/test_sensors/test_sensor_images/Close_Up_Not_Found.png";
+import closeUpFallback from "../features/sensor_photos/full/close_up/Close_Up_Not_Found.png";
 import "leaflet/dist/leaflet.css";
 
 let map: L.Map | undefined;

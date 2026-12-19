@@ -2,7 +2,7 @@ import { Data } from "../models/Data";
 import { SoilMoistureData } from "../models/SoilMoistureData";
 import { AirTempData } from "../models/AirTempData";
 import { TiltData } from "../models/TiltData";
-import { mockSensors, USE_MOCK_SENSORS } from "../../../test_sensors/mockSensors";
+import { mockSensors, USE_MOCK_SENSORS } from "../../mockSensors";
 import type { MapSensor } from "../../mapping/models/MapSensor";
 
 type DataType = "soil_moisture" | "air_temperature" | "tilt";

@@ -48,6 +48,25 @@ export async function getAsset(category: string, tag: string, name: string): Pro
     return asset;
 }
 
+// Takes the asset id of a full sized sensor photo, confirms it is a sensor photo,
+// and returns the same asset with file_path pointing at its thumbnail.
+export async function getSensorPhotoThumbnail(assetId: number): Promise<WebAsset> {
+    if (!Number.isInteger(assetId) || assetId <= 0) {
+        throw new Error(`Asset ID is not valid. Was ${assetId}, should be a positive integer`);
+    }
+
+    const response = await fetch(`/api/assets/sensor-photos/thumbnail/${assetId}`);
+    if (!response.ok) {
+        throw new Error(`Sensor photo thumbnail not found for asset ${assetId}: ${response.status}`);
+    }
+
+    const payload: unknown = await response.json();
+    if (!isWebAsset(payload) || !payload.categories.includes("sensor_photo")) {
+        throw new Error(`Asset ${assetId} is not a sensor photo.`);
+    }
+    return payload;
+}
+
 function isWebAsset(value: unknown): value is WebAsset {
     if (typeof value !== "object" || value === null) return false;
     const asset = value as Record<string, unknown>;

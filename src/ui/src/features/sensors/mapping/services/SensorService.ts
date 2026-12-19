@@ -5,7 +5,7 @@ import { Project } from "../../sensor_information/models/Project";
 import { Deployment } from "../../sensor_information/models/Deployment";
 import { Data } from "../../data/models/Data";
 import { getDataInDateRange } from "../../data/services/DataService";
-import { mockSensors, USE_MOCK_SENSORS } from "../../../test_sensors/mockSensors";
+import { mockSensors, USE_MOCK_SENSORS } from "../../mockSensors";
 
 // The science-data-api owns all SQL for the SCS-RE db. These functions only send requests to it.
 const SENSORS_API = "/api/sensors";

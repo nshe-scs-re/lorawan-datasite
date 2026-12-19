@@ -150,6 +150,32 @@ Each service class has a list of functions meant to be used by the frontend. The
 
     Has the Science Data API take an approved request and submit it to the SCS-RE database. Returns the new SCS-RE device id. The SCS-RE SQL must be reviewed by SCS-RE before we ever use it.
 
+4. <b>submitSensorPhoto(image, sensorName, photoType)</b>
+
+    Call this with the image file the user adds to the onboarding form (for example `fileInput.files[0]` from an `<input type="file" accept="image/*">`), the sensor's name, and `"close_up"` or `"context"`. It throws if the file is not an image, so wrap it in a `try`/`catch` and show the error to the user.
+
+    If it is an image, it makes a 256px wide thumbnail, then the Login/Asset API saves the full sized image to `src/ui/src/features/sensor_photos/full/<photoType>/` and the thumbnail to `src/ui/src/features/sensor_photos/thumbnail/<photoType>/`. Both files have the same name, based on the sensor's name (a PNG close up of `Creek 1` is saved as `Creek_1.png`). Saving a photo for the same sensor again replaces the old one and keeps the same asset id.
+
+    Only the full sized image is added to the asset db, with the `sensor_photo` category and the `close_up` or `context` tag, because a sensor only keeps one close up and one context asset id. `submitSensorPhoto` returns that one asset id as a number. Use it as the request's close up or context asset id. To show the thumbnail, use `getSensorPhotoThumbnail` below.
+
+    ```ts
+    try {
+        const closeUpAssetId = await submitSensorPhoto(fileInput.files![0], devName, "close_up");
+        // use closeUpAssetId when making the OnboardSensorRequest
+    } catch (error) {
+        // show (error as Error).message to the user
+    }
+    ```
+
+    It sends each image to `PUT /api/assets/sensor-photos/:size/:photoType/:fileName` on the Login/Asset API, with the raw image as the body. `size` is `full` or `thumbnail`. The full image returns `{ "asset_id": number }` and the thumbnail returns `{}`.
+
+### webAssets.ts
+1. <b>getSensorPhotoThumbnail(assetId)</b>
+
+    Takes the asset id of a full sized sensor photo (the id `submitSensorPhoto` returned, or a sensor's close up or context asset id), confirms the asset is in the `sensor_photo` category, and returns that asset with `file_path` pointing at its thumbnail in `sensor_photos/thumbnail/` instead of `sensor_photos/full/`. The thumbnail is not its own asset, so `asset_id` is still the full image's id. It throws if the asset does not exist or is not a sensor photo. It calls `GET /api/assets/sensor-photos/thumbnail/:assetId` on the Login/Asset API.
+
+    The default `Close_up_not_found` and `Context_not_found` assets (ids 3 and 4) have no thumbnail file yet, so use the full image for those.
+
 ## Science Data API
 
 Located in `src/science-data-api`. It talks to two databases:

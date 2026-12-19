@@ -1,7 +1,7 @@
 import type { MapSensor } from "../features/sensors/mapping/models/MapSensor";
 import { getSensorValueColor, getSensorValueLabel } from "../features/sensors/mapping/measurementColor";
-import closeUpFallback from "../features/test_sensors/test_sensor_images/Close_Up_Not_Found.png";
-import contextFallback from "../features/test_sensors/test_sensor_images/Context_Not_Found.png";
+import closeUpFallback from "../features/sensor_photos/full/close_up/Close_Up_Not_Found.png";
+import contextFallback from "../features/sensor_photos/full/context/Context_Not_Found.png";
 
 function escapeHtml(value: string): string {
     return value.replace(/[&<>"']/g, (character) => ({

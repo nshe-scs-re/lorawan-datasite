@@ -1,18 +1,18 @@
-import { MapSensor } from "../sensors/mapping/models/MapSensor";
-import { Project } from "../sensors/sensor_information/models/Project";
-import { Deployment } from "../sensors/sensor_information/models/Deployment";
-import { SoilMoistureData } from "../sensors/data/models/SoilMoistureData";
-import { AirTempData } from "../sensors/data/models/AirTempData";
-import { TiltData } from "../sensors/data/models/TiltData";
-import { ProjectHistory } from "../sensors/sensor_information/models/ProjectHistory";
-import { SensorComment } from "../sensors/sensor_information/models/SensorComment";
+import { MapSensor } from "./mapping/models/MapSensor";
+import { Project } from "./sensor_information/models/Project";
+import { Deployment } from "./sensor_information/models/Deployment";
+import { SoilMoistureData } from "./data/models/SoilMoistureData";
+import { AirTempData } from "./data/models/AirTempData";
+import { TiltData } from "./data/models/TiltData";
+import { ProjectHistory } from "./sensor_information/models/ProjectHistory";
+import { SensorComment } from "./sensor_information/models/SensorComment";
 
 // MOCK DATA SWITCH
 // When true, SensorService and DataService return the mock sensors below
 // instead of calling the science-data-api. Set this to false once the
 // SCS-RE credentials are in the root .env. Or set to true to test the
 // web app without connecting to the db
-export const USE_MOCK_SENSORS = false;
+export const USE_MOCK_SENSORS = true;
 
 const mockProject1 = new Project("Jacob's Home Test");
 const mockProject2 = new Project("Gotta be a second project name here fs");

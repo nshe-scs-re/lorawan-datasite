@@ -38,8 +38,11 @@ services:
       # Nick fixed registration: point the login API at the database containing user_information.
       DB_PATH: /app/db/user_logins/user_login.db
       ASSET_DB_PATH: /app/db/web_assets/web_assets.db
+      # Sensor photos from onboarding are saved straight into the UI's sensor_photos folder.
+      SENSOR_PHOTOS_DIR: /app/sensor_photos
     volumes:
       - ./db:/app/db
+      - ./src/ui/src/features/sensor_photos:/app/sensor_photos
     restart: unless-stopped
 
   science-data-api:
