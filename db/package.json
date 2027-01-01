@@ -7,7 +7,9 @@
     "db:init:onboarding": "node onboarding_requests/onboarding_request_init.js",
     "db:init:users": "node user_logins/user_login_init.js",
     "db:init:all": "npm run db:init:assets && npm run db:init:onboarding && npm run db:init:users",
-    "db:asset:tool": "node web_assets/asset_db_tool.js",
+    "db:tool:asset": "node web_assets/asset_db_tool.js",
+    "db:tool:user": "node user_logins/user_db_tool.js",
+    "db:tool:request": "node onboarding_requests/request_db_tool.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],

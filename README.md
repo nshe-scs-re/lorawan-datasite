@@ -55,7 +55,7 @@ The **About** navigation dropdown contains Overview, FAQs, Meet the team, Partne
 
 ## Web asset database tool
 ### How to run
-To make the addition of website assets easier when adding text, a javascript tool has been created. To run the rool, cd into the `db` folder and run the following: `npm run db:asset:tool`
+To make the addition of website assets easier when adding text, a javascript tool has been created. To run the rool, cd into the `db` folder and run the following: `npm run db:tool:asset`
 
 This will open a menu with the following options:
 1. Add new asset
@@ -98,6 +98,48 @@ As stated previously, tags refer to the ui component the asset is used for. For 
 - `asset title: information_data_legend, category: data, tag: information`
 
 These should be read as "the information_title and informaiton_data_legend assets are on the data page and in the information component"
+
+## User database tool
+### How to run
+To make viewing and adding website users easier, a javascript tool has been created. To run the tool, cd into the `db` folder and run the following: `npm run db:tool:user`
+
+This will open a menu with the following options:
+1. View all users
+
+    This option will list all users, their IDs, whether they are active or can onboard, and their last login in table form. Password hashes are never shown.
+
+2. Add a user
+
+    This option will allow you to fill out the first name, last name, email, and password of a new user one by one. The user is created through the login API's register route (`/api/logins/register`), so the API must be running (e.g. with `docker compose up`). By default the tool uses `http://localhost:8080/api/logins/register`; set the `REGISTER_URL` environment variable to use a different address.
+
+3. View a user's logs by user ID
+
+    Using an ID obtained from option 1, you can view every login for that user, including the IP address and time, newest first.
+
+4. Exit
+
+    This option exits the tool and returns to the CLI. Additionally, you can use ctrl+c to close the tool at any time.
+
+## Onboarding request database tool
+### How to run
+To make viewing onboarding requests easier, a javascript tool has been created. To run the tool, cd into the `db` folder and run the following: `npm run db:tool:request`
+
+This will open a menu with the following options:
+1. View all requests
+
+    This option will list all requests, their IDs, statuses, device, sensor, project, contact email, and the number of comments and images in table form.
+
+2. View all requests by status
+
+    This option will ask you to pick a status (pending, approved, or denied) and then list only the requests with that status, in the same table form as option 1.
+
+3. View request by ID
+
+    Using an ID obtained from option 1 or 2, you can view everything about a request: its status, device metadata, project history, comments, and images.
+
+4. Exit
+
+    This option exits the tool and returns to the CLI. Additionally, you can use ctrl+c to close the tool at any time.
 
 ## Sensor Image Defaults
 There currently exists two images that exists as 'defaults' for the context and close up image on a sensor. The asset ids related to these are 3 for close up and 4 for context. They are stored in `src/ui/src/features/features/sensors/test_sensors/test_sensor_images`. If a sensor is loaded and the images cannot be pulled without error, these images should populate the needed image. 

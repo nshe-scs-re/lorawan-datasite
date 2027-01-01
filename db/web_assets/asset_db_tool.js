@@ -1,5 +1,4 @@
 // For ease of adding to the web_assets db
-// Author: Jacob Campau
 
 const Database = require("better-sqlite3");
 const readline = require("node:readline/promises");
